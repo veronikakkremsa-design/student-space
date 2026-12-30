@@ -44,7 +44,7 @@ const POSE = Object.fromEntries('hi smile laugh love wow oops ask think hmm puzz
 const NAKED = '0.0.0.0.0';
 const look = c => /^\d+(\.\d+){4}$/.test(c || '') ? c : NAKED;
 const worn = c => look(c).split('.').map((n, i) => WEAR[SLOTS[i]][n - 1]).filter(Boolean);
-const layers = (c, r) => ['marks', ...['hat', 'eyes', 'extra', 'neck', 'bag'].map(k => WEAR[k][look(c).split('.')[SLOTS.indexOf(k)] - 1]?.[0]).filter(n => n && !(r && n === 'rose')), 'base'].map(n => `url(img/wear/${n}${r ? '-r' : ''}.webp)`).join();
+const layers = (c, r) => ['marks', ...['hat', 'eyes', 'extra', 'neck', 'bag'].map(k => WEAR[k][look(c).split('.')[SLOTS.indexOf(k)] - 1]?.[0]).filter(n => n && !(r && n === 'rose')), worn(c).some(w => WEAR.hat.includes(w) && !EARS_OUT.includes(w[0])) ? 'tucked' : 'base'].map(n => `url(img/wear/${n}${r ? '-r' : ''}.webp)`).join();
 const bobik = (c, p, cls = '', st = '') => { const i = POSE[p]; return `<i class="bobik ${cls}" aria-hidden="true" style="background-image:${layers(c)};background-position:${i % 5 * 25}% ${(i / 5 | 0) * 50}%;${st}"></i>`; };
 const hearts = s => S.log.filter(l => l.sid === s.id && l.ok).length * HEART;
 const P = {
@@ -82,16 +82,19 @@ V.gate = () => `
 
 V.pick = s => {
   const c = look(ui.look ?? s.foku), n = c.split('.'), h = hearts(s), tab = TABS.find(t => t[0] === (ui.wtab || 'hats')), lock = worn(c).filter(w => w[3] > h), last = ui.tried && worn(c).find(w => w[0] === ui.tried);
-  const tile = (slot, w, i) => { const on = +n[SLOTS.indexOf(slot)] === i + 1, off = w[3] > h; return `<button class="tile ${off ? 'lock' : ''}" ${act('wear', { slot, n: i + 1 })} aria-pressed="${on}"><img src="img/wear/${w[0] === 'music' ? 't-phones' : 't-' + w[0]}.webp" alt=""><span>${w[1]}</span>${on ? `<em>${ic('ok')}</em>` : off ? `<em class="need">${ic('heart')}${w[3]}</em>` : ''}</button>`; };
+  const tile = (slot, w, i) => { const on = +n[SLOTS.indexOf(slot)] === i + 1, off = w[3] > h; return `<button class="tile ${off ? 'lock' : ''}" ${act('wear', { slot, n: i + 1 })} aria-pressed="${on}" aria-label="${w[1]}, ${w[2]}${off ? `, відкриється за ${w[3]} сердечок` : ''}"><img src="img/wear/t-${w[0] === 'music' ? 'phones' : w[0]}.webp" alt="">${on ? `<em>${ic('ok')}</em>` : off ? `<em class="need">${ic('heart')}${w[3]}</em>` : ''}</button>`; };
+  const all = tab[1].flatMap(k => WEAR[k].map((w, i) => tile(k, w, i))), tops = [`<button class="tile" aria-pressed="true" aria-label="turtleneck, гольф" ${act('soon', { t: 'turtleneck, гольф: він завжди на Бобікові' })}><img src="img/wear/t-knit.webp" alt=""><em>${ic('ok')}</em></button>`, ...[['hoodie', 'худі'], ['jacket', 'куртка']].map(x => `<button class="tile lock" aria-label="${x[0]}, ${x[1]}" ${act('soon', { t: `${x[0]}, ${x[1]}: ця річ ще шиється` })}><img src="img/wear/t-${x[0]}.webp" alt="" class="photo"><em class="need">скоро</em></button>`)];
+  const list = all.length ? all : tops, pages = Math.ceil(list.length / 8), pg = Math.min(ui.wpage || 0, pages - 1);
   return `<div class="row">${s.foku ? `<button class="ib" ${act('go', { page: 'home' })} aria-label="Назад">${ic('back')}</button>` : ''}<span class="gr"></span><span class="pill">${ic('heart')} ${h}</span></div>
   <div class="closet"><section class="stage"><h1>dress up<br>your Bobik</h1>
     <div class="show">${bobik(c, 'smile', '', '--s:min(320px,82vw)')}<div class="tools"><button ${act('undress')} aria-label="Зняти все">${ic('undo')}</button><button ${act('shuffle')} aria-label="Випадковий образ">${ic('mix')}</button></div></div>
-    <p class="cap" aria-live="polite">${last ? `<b>${last[1]}</b> ${last[2]}` : 'Обирай речі й запам’ятовуй назви'}</p>
+    <p class="cap" aria-live="polite">${last ? `<b>${last[1]}</b><i></i>${last[2]}` : 'Обирай речі й запам’ятовуй назви'}</p>
     <button class="btn dark full" ${act('dress')} ${lock.length ? 'disabled' : ''}>${lock.length ? `Ще ${lock[0][3] - h} сердечок до речі «${lock[0][1]}»` : `save look ${ic('heart')}`}</button></section>
   <section class="stack"><div class="wtabs">${TABS.map(t => `<button ${act('wtab', { t: t[0] })} aria-pressed="${t === tab}">${ic(t[2])}${t[0]}</button>`).join('')}</div>
-    <div class="tiles">${tab[1].flatMap(k => WEAR[k].map((w, i) => tile(k, w, i))).join('') || `<button class="tile" aria-pressed="true"><img src="img/wear/t-knit.webp" alt=""><span>turtleneck</span><em>${ic('ok')}</em></button>${[['hoodie', 'hoodie'], ['jacket', 'jacket']].map(x => `<button class="tile lock" ${act('soon')}><img src="img/wear/t-${x[0]}.webp" alt="" class="photo"><span>${x[1]}</span><em class="need">скоро</em></button>`).join('')}`}</div>
+    <div class="tiles">${list.slice(pg * 8, pg * 8 + 8).join('')}</div>
+    ${pages > 1 ? `<div class="pager"><button ${act('wpage', { p: pg - 1 })} ${pg ? '' : 'disabled'} aria-label="Попередні речі">${ic('back')}</button><span aria-label="Сторінка ${pg + 1} з ${pages}">${[...Array(pages)].map((_, i) => `<u class="${i === pg ? 'on' : ''}"></u>`).join('')}</span><button ${act('wpage', { p: pg + 1 })} ${pg < pages - 1 ? '' : 'disabled'} aria-label="Наступні речі">${ic('next')}</button></div>` : ''}
     <p class="mut sm">За кожну правильну відповідь ${HEART} сердечок. Вони не витрачаються, а відкривають нові речі. Приміряти можна все.</p>
-    <h2>outfit sets</h2><div class="sets">${SETS.map(x => `<button ${act('set', { c: x[1] })} aria-pressed="${x[1] === c}">${bobik(x[1], 'smile', '', '--s:104px')}${x[0]}</button>`).join('')}</div></section></div>`;
+  </section></div><section class="stack"><h2>outfit sets</h2><div class="sets">${SETS.map(x => `<button ${act('set', { c: x[1] })} aria-pressed="${x[1] === c}">${bobik(x[1], 'smile', '', '--s:100%')}<span>${x[0]}</span>${x[1] === c ? `<em>${ic('ok')}</em>` : ''}</button>`).join('')}</div></section>`;
 };
 
 V.home = s => {
@@ -245,11 +248,11 @@ const A = {
       Sync.leave().then(() => { S = null; ui = { page: 'code', draft: {} }; render(1); }); return 'no'; }
     ui.sure2 = ''; if (d.page === 'tStu' && ['tHome', 'tStus'].includes(ui.page)) ui.from = ui.page; for (const k of ['s', 'u', 'tab']) if (k in d) ui[k] = d[k]; ui.page = d.page; ui.word = null; ui.look = undefined; ui.tried = ''; ui.draft = {}; },
   tab: d => { ui.tab = d.t; ui.sure = ''; },
-  wtab: d => { ui.wtab = d.t; return 'keep'; },
+  wtab: d => { ui.wtab = d.t; ui.wpage = 0; return 'keep'; }, wpage: d => { ui.wpage = +d.p; return 'keep'; },
   wear: d => { const n = look(ui.look ?? stu(ui.me).foku).split('.'), i = SLOTS.indexOf(d.slot), on = n[i] === d.n; n[i] = on ? 0 : d.n; ui.look = n.join('.'); ui.tried = on ? '' : WEAR[d.slot][d.n - 1][0]; return 'keep'; },
   set: d => { ui.look = d.c; ui.tried = ''; return 'keep'; }, undress: () => { ui.look = NAKED; ui.tried = ''; return 'keep'; },
   shuffle: () => { const h = hearts(stu(ui.me)); ui.look = SLOTS.map(k => { const ok = WEAR[k].flatMap((w, i) => w[3] <= h ? [i + 1] : []); return Math.random() < (k === 'hat' ? .9 : .5) && ok.length ? ok[Math.random() * ok.length | 0] : 0; }).join('.'); ui.tried = ''; return 'keep'; },
-  soon: () => { toast('Ця річ ще шиється'); return 'no'; },
+  soon: d => { toast(d.t); return 'no'; },
   dress: () => { const s = stu(ui.me); s.foku = look(ui.look ?? s.foku); ui.look = undefined; ui.page = 'home'; toast('Образ збережено'); },
   reset: () => { S = seed(); ui = { page: 'gate', draft: {} }; toast('Приклад скинуто'); },
   say: d => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.t); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.speak(u); } catch {} return 'no'; },

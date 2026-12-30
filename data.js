@@ -83,12 +83,14 @@ const WEAR = {
     ['bucket', 'bucket hat', 'панама', 80], ['cat', 'cat beanie', 'шапка з вушками', 150], ['phones', 'headphones', 'навушники', 100], ['goggles', 'goggles', 'льотні окуляри', 200], ['party', 'party hat', 'святковий ковпак', 50]],
   neck: [['scarf', 'scarf', 'шарф', 0], ['music', 'headphones', 'навушники на шиї', 90]],
   eyes: [['shades', 'sunglasses', 'сонцезахисні окуляри', 40]],
-  bag: [['bag', 'crossbody bag', 'сумка через плече', 70]],
+  bag: [['bag', 'crossbody bag', 'сумка через плече', 0], ['tote', 'tote bag', 'сумка-шопер', 40], ['backpack', 'backpack', 'рюкзак', 70], ['shoulder', 'shoulder bag', 'сумка на плече', 90],
+    ['fluffy', 'fluffy bag', 'пухнаста сумка', 110], ['satchel', 'satchel', 'портфель', 130], ['heart', 'heart bag', 'сумка-серце', 160], ['camera', 'camera', 'фотоапарат', 220]],
   extra: [['rose', 'rose', 'троянда', 30]]
 };
+const EARS_OUT = ['phones', 'party']; // з ними вушка видно, решта шапок їх ховає
 const TABS = [['hats', ['hat'], 'hat'], ['tops', [], 'top'], ['accessories', ['neck', 'eyes'], 'specs'], ['bags', ['bag'], 'bag'], ['extras', ['extra'], 'spark']];
 // Готові образи: номери речей у порядку SLOTS, 0 означає «без речі»
-const SETS = [['winter walk', '1.1.0.1.0'], ['off duty', '3.0.1.0.0'], ['music day', '0.2.0.0.0'], ['party time', '10.0.0.0.1'], ['snow day', '4.1.0.0.0'], ['artist', '5.1.0.0.1'], ['just Bobik', '0.0.0.0.0']];
+const SETS = [['winter walk', '1.1.0.1.0'], ['off duty', '3.0.1.0.0'], ['music day', '0.2.0.0.0'], ['party time', '10.0.0.0.1'], ['snow day', '4.1.0.0.0'], ['artist', '5.0.0.0.1'], ['just Bobik', '0.0.0.0.0']];
 const HEART = 10; // сердечок за правильну відповідь
 
 // Вигадані учні з історією, щоб було що дивитися в кабінеті
