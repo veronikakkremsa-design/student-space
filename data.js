@@ -2,11 +2,11 @@
 
 // Вправи, з яких складається комбінація для юніта
 const KINDS = {
-  cards:  { name: 'картки', task: 'Пригадай переклад', pose: 14 },
-  choose: { name: 'вибір', task: 'Обери переклад', pose: 6 },
-  type:   { name: 'впиши слово', task: 'Впиши слово, якого бракує', pose: 13 },
-  build:  { name: 'склади речення', task: 'Склади речення', pose: 7 },
-  own:    { name: 'своє речення', task: 'Напиши своє речення', pose: 15 }
+  cards:  { name: 'картки', task: 'Пригадай переклад', pose: 'smile' },
+  choose: { name: 'вибір', task: 'Обери переклад', pose: 'think' },
+  type:   { name: 'впиши слово', task: 'Впиши слово, якого бракує', pose: 'ask' },
+  build:  { name: 'склади речення', task: 'Склади речення', pose: 'puzzled' },
+  own:    { name: 'своє речення', task: 'Напиши своє речення', pose: 'wow' }
 };
 
 // Заготовки: [слово, переклад, приклад, переклад прикладу]
@@ -75,11 +75,11 @@ const DAILY = {
   ]
 };
 
+// Светри Бобіка: назва, колір картки, світлий тон
 const COLORS = {
-  blue: ['blue', '#4A8CFF', '#E6F1FF'], lilac: ['lilac', '#B7A5FF', '#EDE9FF'], pink: ['dusty pink', '#F4A8B7', '#FDE8EC'],
-  mint: ['mint', '#9BD9C2', '#E7F9F3'], cream: ['cream', '#E6D1BA', '#FBF6EE'], cocoa: ['cocoa', '#A98B78', '#EDE2D9'],
-  butter: ['butter', '#FFD77A', '#FFF4D9'], sage: ['sage', '#A8B69A', '#E8F0E4'], greyblue: ['blue grey', '#8FA8C6', '#E6EEF7'],
-  berry: ['berry', '#B97AA7', '#F4E6F1']
+  black: ['classic black', '#A9AFC2', '#E9EBF1'], blue: ['blue', '#4A8CFF', '#E6F1FF'], lilac: ['lilac', '#B7A5FF', '#EDE9FF'],
+  pink: ['dusty pink', '#F4A8B7', '#FDE8EC'], mint: ['mint', '#9BD9C2', '#E7F9F3'], cream: ['cream', '#E6D1BA', '#FBF6EE'],
+  cocoa: ['cocoa', '#A98B78', '#EDE2D9'], butter: ['butter', '#FFD77A', '#FFF4D9'], sage: ['sage', '#A8B69A', '#E8F0E4'], berry: ['berry', '#B97AA7', '#F4E6F1']
 };
 
 // Вигадані учні з історією, щоб було що дивитися в кабінеті
@@ -107,7 +107,7 @@ function seed() {
     students: [
       { id: 'marta', name: 'Марта', group: 'teen', level: 'A1', foku: null, units: ['home'], saved: [],
         ov: { home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: ['cards', 'choose', 'type', 'own'] } } },
-      { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: 'greyblue', units: ['day'], saved: [], ov: {} },
+      { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: 'blue', units: ['day'], saved: [], ov: {} },
       { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: 'sage', units: ['food'], saved: [], ov: {} }
     ],
     subs: [

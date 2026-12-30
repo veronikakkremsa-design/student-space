@@ -1,5 +1,5 @@
 {
-const KEY = 'student-space-1', DAY = 864e5;
+const KEY = 'student-space-2', DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -38,7 +38,10 @@ function streak(s) {
 const daily = s => { const l = DAILY[s.group] || DAILY.adult; return l[dayNo(Date.now()) % l.length]; };
 
 /* ---------- дрібні частини ---------- */
-const foku = (c, p, cls = '', st = '') => `<i class="foku ${cls}" aria-hidden="true" style="background-image:url(img/foku-${COLORS[c] ? c : 'lilac'}.webp);background-position:${p % 6 * 20}% ${(p / 6 | 0) * 100 / 3}%;${st}"></i>`;
+// Пози Бобіка на аркуші 5 × 3, один аркуш на кожен колір светра
+const POSE = Object.fromEntries('hi smile laugh love wow oops ask think hmm puzzled cry flop sleep tea grr'.split(' ').map((n, i) => [n, i]));
+const look = c => COLORS[c] ? c : 'black';
+const bobik = (c, p, cls = '', st = '') => { const i = POSE[p]; return `<i class="bobik ${cls}" aria-hidden="true" style="background-image:url(img/bobik-${look(c)}.webp);background-position:${i % 5 * 25}% ${(i / 5 | 0) * 50}%;${st}"></i>`; };
 const P = {
   home: 'M4 11l8-7 8 7v8a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19zM10 20v-5h4v5', book: 'M12 6.5C9.5 4.7 6.500 4.500 3.500 5v13.500c3-.5 6-.3 8.500 1.500 2.500-1.800 5.500-2 8.500-1.500V5c-3-.5-6-.3-8.500 1.500zM12 6.500V20',
   chart: 'M5 20v-7M12 20V5M19 20v-10', heart: 'M12 20C5 15 3 11.500 3.500 8.500 4.200 5 9 4 12 8c3-4 7.800-3 8.500.5C21 11.500 19 15 12 20z', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
@@ -55,30 +58,30 @@ let tt; const toast = t => { $('#live').innerHTML = `<div class="toast">${esc(t)
 
 /* ---------- учень ---------- */
 const HELLO = [
-  ['hi', 'Як добре, що ти тут! Почнемо з малого?', 3], ['hey hey', 'Сьогодні вистачить і десяти хвилин.', 1], ['look who is here', 'Слова вже чекають на тебе.', 9],
-  ['welcome back', 'Бери чай, далі я підкажу.', 16], ['hello, sunshine', 'Покажеш, що пам’ятаєш?', 5], ['knock knock', 'Це я, твоя щоденна англійська.', 2], ['oh, it is you', 'Найкраща частина мого дня.', 10]
+  ['hi', 'Як добре, що ти тут! Почнемо з малого?'], ['hey hey', 'Сьогодні вистачить і десяти хвилин.'], ['look who is here', 'Слова вже чекають на тебе.'],
+  ['welcome back', 'Бери чай, далі я підкажу.'], ['hello, sunshine', 'Покажеш, що пам’ятаєш?'], ['knock knock', 'Це я, твоя щоденна англійська.'], ['oh, it is you', 'Найкраща частина мого дня.']
 ];
 const V = {};
 const field = (id, l, t, x = '') => `<label>${l}<input id="${id}" type="${t}" required ${x} ${t === 'password' ? '' : `value="${dv(id)}"`}></label>`;
-V.wait = () => `<div style="min-height:80dvh;display:grid;place-content:center;justify-items:center;gap:10px">${foku('lilac', 12, 'bob', '--s:190px')}<p class="mut">${ui.why ? esc(ui.why) : 'Відкриваю твій простір'}</p>${ui.why ? `<button class="btn s" ${act('retry')}>Спробувати ще раз</button>` : ''}</div>`;
+V.wait = () => `<div style="min-height:80dvh;display:grid;place-content:center;justify-items:center;gap:10px">${bobik('black', 'think', 'bob', '--s:190px')}<p class="mut">${ui.why ? esc(ui.why) : 'Відкриваю твій простір'}</p>${ui.why ? `<button class="btn s" ${act('retry')}>Спробувати ще раз</button>` : ''}</div>`;
 V.code = () => `<div style="padding-top:36px"><h1>your little<br>English world</h1></div>
-  <div style="display:grid;justify-items:center">${foku('lilac', 3, 'bob', '--s:220px')}</div>
+  <div class="rose" aria-hidden="true" style="background-image:url(img/rose-black.webp)"></div>
   <form class="patch stack" style="--c:var(--rose)" data-f="code"><h2>привіт! який твій код?</h2><input id="code" required aria-label="Код учня" placeholder="ABCDE-FGHJK" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-size:22px;letter-spacing:.08em;text-align:center" value="${dv('code')}">${ui.why ? `<p role="alert"><b>${esc(ui.why)}</b></p>` : ''}<button class="btn full" ${ui.busy ? 'disabled' : ''}>Увійти</button><p class="sm">Код дає вчителька. Вводити його треба лише раз на кожному пристрої.</p></form>
   <button class="btn lt s" style="justify-self:center" ${act('go', { page: 'sign' })}>Я вчителька</button>`;
 V.sign = () => head('<h1>кабінет</h1>', { page: 'code' }) + `<form class="patch stack" style="--c:var(--beige)" data-f="sign">${field('email', 'Пошта', 'email', 'autocomplete="username"')}${field('pass', 'Пароль', 'password', 'minlength="8" autocomplete="current-password"')}${ui.why ? `<p role="alert"><b>${esc(ui.why)}</b></p>` : ''}<button class="btn full" value="in" ${ui.busy ? 'disabled' : ''}>Увійти</button><button class="btn lt full" value="up" ${ui.busy ? 'disabled' : ''}>Створити кабінет</button><p class="sm">Кабінет один: його отримує перший акаунт.</p></form>`;
 V.gate = () => `
   <div style="padding-top:36px"><h1>your little<br>English world</h1><p class="mut" style="margin-top:10px;max-width:26ch">Обери, чиїми очима подивитися. Усі учні тут вигадані.</p></div>
-  <div class="gate">${S.students.map((s, i) => `<button class="patch" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)'][i % 3]}" ${act('login', { s: s.id })}>${foku(s.foku, s.foku ? [3, 5, 12][i % 3] : 0)}<span><b class="big" style="font-size:27px">${esc(s.name)}</b><br><span class="sm">${s.foku ? 'учень, ' + esc(s.level) : 'перший вхід, ще без Фоку'}</span></span></button>`).join('')}</div>
+  <div class="gate">${S.students.map((s, i) => `<button class="patch" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)'][i % 3]}" ${act('login', { s: s.id })}>${bobik(s.foku, s.foku ? ['laugh', 'wow', 'tea'][i % 3] : 'hi')}<span><b class="big" style="font-size:27px">${esc(s.name)}</b><br><span class="sm">${s.foku ? 'учень, ' + esc(s.level) : 'перший вхід'}</span></span></button>`).join('')}</div>
   <button class="btn full" ${act('go', { page: 'tHome' })}>Я вчителька ${ic('next')}</button>
   <button class="btn lt s" style="justify-self:center" ${act('reset')}>Скинути приклад до початку</button>`;
 
 V.pick = s => {
-  const c = ui.color || s.foku || 'lilac';
+  const c = look(ui.color || s.foku);
   return `${s.foku ? head('', { page: 'home' }) : '<div style="height:20px"></div>'}
-  <div><h1>choose<br>your Foku</h1><p class="mut" style="margin-top:8px">Обери, хто вчитиметься з тобою.<br>Колір можна змінити пізніше.</p></div>
-  <div style="display:grid;justify-items:center">${foku(c, 1, 'bob', '--s:236px')}<b class="big" style="font-size:25px">${COLORS[c][0]}</b></div>
-  <div class="pick">${Object.keys(COLORS).map(k => `<button ${act('color', { c: k })} aria-pressed="${k === c}" aria-label="${COLORS[k][0]}">${foku(k, 0)}</button>`).join('')}</div>
-  <button class="btn full" ${act('takeFoku')}>Це мій Фоку ${ic('next')}</button>`;
+  <div><h1>dress up<br>your Bobik</h1><p class="mut" style="margin-top:8px">Це Бобік, він вчитиметься з тобою.<br>Обери йому светр. Його можна змінити пізніше.</p></div>
+  <div style="display:grid;justify-items:center">${bobik(c, 'smile', 'bob', '--s:250px')}<b class="big" style="font-size:25px">${COLORS[c][0]}</b></div>
+  <div class="pick">${Object.keys(COLORS).map(k => `<button ${act('color', { c: k })} aria-pressed="${k === c}" aria-label="${COLORS[k][0]}">${bobik(k, 'hi')}</button>`).join('')}</div>
+  <button class="btn full" ${act('dress')}>Готово ${ic('next')}</button>`;
 };
 
 V.home = s => {
@@ -86,24 +89,24 @@ V.home = s => {
   const days = new Set(runsOf(s).map(r => dayNo(r.ts))), uId = s.units.at(-1), u = uId && unitFor(s, uId), hd = hard(s);
   const next = u && u.kinds.find(k => !doneToday(s, uId, k)), notes = S.subs.filter(x => x.sid === s.id && x.status !== 'new' && !x.seen);
   const saved = s.saved.some(x => x.en === w[0]);
-  return `<section class="patch hero skyhero"><div><h1>${h[0]}, ${esc(s.name)}!</h1><p class="say">${h[1]}</p></div><div class="sky" aria-hidden="true"><i style="background-image:url(img/sky-${COLORS[s.foku] ? s.foku : 'lilac'}.webp)"></i></div></section>
+  return `<section class="patch hero rosehero"><div><h1>${h[0]}, ${esc(s.name)}!</h1><p class="say">${h[1]}</p></div><div class="rose" aria-hidden="true" style="background-image:url(img/rose-${look(s.foku)}.webp)"></div></section>
   <section><div class="row sp" style="margin-bottom:8px"><h3>${n ? plural(n, 'день', 'дні', 'днів') + ' поспіль' : 'Почнімо нову серію'}</h3></div>
     <div class="week">${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map((d, i) => { const on = days.has(today - dow + i); return `<div class="${on ? 'on' : ''} ${i === dow ? 'now' : ''}">${d}<b>${on ? ic('ok') : new Date(Date.now() + (i - dow) * DAY).getDate()}</b></div>`; }).join('')}</div></section>
-  ${notes.map(x => `<section class="fb" style="background:var(--mauve)">${foku(s.foku, 4)}<div class="gr"><b>Відповідь учительки</b><p>«${esc(x.text)}»</p><p>${esc(x.note || (x.status === 'ok' ? 'Зараховано!' : 'Спробуй переписати це речення.'))}</p><button class="btn s" style="margin-top:8px" ${act('seen', { id: x.id })}>Зрозуміло</button></div></section>`).join('')}
+  ${notes.map(x => `<section class="fb" style="background:var(--mauve)">${bobik(s.foku, 'love')}<div class="gr"><b>Відповідь учительки</b><p>«${esc(x.text)}»</p><p>${esc(x.note || (x.status === 'ok' ? 'Зараховано!' : 'Спробуй переписати це речення.'))}</p><button class="btn s" style="margin-top:8px" ${act('seen', { id: x.id })}>Зрозуміло</button></div></section>`).join('')}
   <section class="patch wod" style="--c:var(--beige)"><div class="row sp"><p><b>слово дня</b></p>${say(w[0])}</div><p class="big">${esc(w[0])}</p><p style="font-weight:700;margin:6px 0 10px">${esc(w[1])}</p><p>${esc(w[2])}</p><p class="mut sm" style="margin:2px 0 14px">${esc(w[3])}</p>
     <button class="btn s ${saved ? 'lt' : ''}" ${act('saveWord')} ${saved ? 'disabled' : ''}>${saved ? 'Уже в моєму словнику' : 'Додати в мій словник'}</button></section>
   ${u ? `<section class="stack"><div class="row sp"><div><h2>з минулого уроку</h2><p class="mut">${esc(u.title)}, ${plural(u.words.length, 'слово', 'слова', 'слів')}</p></div><button class="btn lt s" ${act('go', { page: 'unit', u: uId })}>Слова</button></div>
-    ${u.kinds.map(k => { const d = doneToday(s, uId, k); return `<button class="step ${d ? 'done' : ''}" ${act('run', { u: uId, k })}>${foku(s.foku, KINDS[k].pose)}<span class="gr"><b>${KINDS[k].name}</b><span class="mut sm">${d ? 'зроблено сьогодні' : KINDS[k].task}</span></span>${ic(d ? 'ok' : 'next')}</button>`; }).join('')}
-    ${hd.length ? `<button class="step" style="background:#f7dcdc" ${act('runHard')}>${foku(s.foku, 21)}<span class="gr"><b>складні слова</b><span class="sm">${hd.slice(0, 3).map(x => esc(x.en)).join(', ')}${hd.length > 3 ? ' та інші' : ''}</span></span>${ic('next')}</button>` : ''}
-    ${next ? `<button class="btn full" ${act('run', { u: uId, k: next })}>${u.kinds.some(k => doneToday(s, uId, k)) ? 'Продовжити' : 'Почати'}</button>` : `<div class="fb">${foku(s.foku, 23)}<b>На сьогодні все. Пишаюся тобою!</b></div>`}</section>` : `<section class="fb">${foku(s.foku, 18)}<b>Матеріалу поки немає. Після уроку він з’явиться тут.</b></section>`}`;
+    ${u.kinds.map(k => { const d = doneToday(s, uId, k); return `<button class="step ${d ? 'done' : ''}" ${act('run', { u: uId, k })}>${bobik(s.foku, KINDS[k].pose)}<span class="gr"><b>${KINDS[k].name}</b><span class="mut sm">${d ? 'зроблено сьогодні' : KINDS[k].task}</span></span>${ic(d ? 'ok' : 'next')}</button>`; }).join('')}
+    ${hd.length ? `<button class="step" style="background:#f7dcdc" ${act('runHard')}>${bobik(s.foku, 'grr')}<span class="gr"><b>складні слова</b><span class="sm">${hd.slice(0, 3).map(x => esc(x.en)).join(', ')}${hd.length > 3 ? ' та інші' : ''}</span></span>${ic('next')}</button>` : ''}
+    ${next ? `<button class="btn full" ${act('run', { u: uId, k: next })}>${u.kinds.some(k => doneToday(s, uId, k)) ? 'Продовжити' : 'Почати'}</button>` : `<div class="fb">${bobik(s.foku, 'laugh')}<b>На сьогодні все. Пишаюся тобою!</b></div>`}</section>` : `<section class="fb">${bobik(s.foku, 'sleep')}<b>Матеріалу поки немає. Після уроку він з’явиться тут.</b></section>`}`;
 };
 
 const wordRow = (s, w) => { const st = state(s, w.id); return `<div class="word"><div class="gr"><b>${esc(w.en)}</b> <span class="mut">${esc(w.uk)}</span><p class="sm">${esc(w.ex || '')}</p></div>${st === 'hard' ? '<span class="chip hot">складне</span>' : st === 'known' ? '<span class="chip ok">знаю</span>' : ''}${say(w.en)}</div>`; };
-V.unit = s => { const u = unitFor(s, ui.u); return head('', { page: 'home' }) + `<section class="patch row" style="--c:color-mix(in srgb,var(--f) 45%,#fffaf6)"><div class="gr"><h1>${esc(u.title)}</h1><p>${esc(u.uk)}, ${esc(u.level)}</p></div>${foku(s.foku, 12, '', '--s:118px')}</section><section class="plain">${u.words.map(w => wordRow(s, w)).join('') || '<p>Тут поки порожньо.</p>'}</section>`; };
+V.unit = s => { const u = unitFor(s, ui.u); return head('', { page: 'home' }) + `<section class="patch row" style="--c:color-mix(in srgb,var(--f) 45%,#fffaf6)"><div class="gr"><h1>${esc(u.title)}</h1><p>${esc(u.uk)}, ${esc(u.level)}</p></div>${bobik(s.foku, 'smile', '', '--s:124px')}</section><section class="plain">${u.words.map(w => wordRow(s, w)).join('') || '<p>Тут поки порожньо.</p>'}</section>`; };
 
 V.words = s => {
   const q = norm(ui.draft.find || ''), f = ui.filter || 'all', all = wordsOf(s).concat(s.saved);
-  return `<div class="row sp"><h1>мої слова</h1>${foku(s.foku, 14, '', '--s:92px')}</div><input id="find" type="search" placeholder="Знайти слово" aria-label="Знайти слово" value="${dv('find')}">
+  return `<div class="row sp"><h1>мої слова</h1>${bobik(s.foku, 'think', '', '--s:104px')}</div><input id="find" type="search" placeholder="Знайти слово" aria-label="Знайти слово" value="${dv('find')}">
   <div class="ck">${[['all', 'усі'], ['hard', 'складні'], ['known', 'знаю'], ['daily', 'слова дня']].map(x => `<button ${act('filter', { f: x[0] })} aria-pressed="${f === x[0]}">${x[1]}</button>`).join('')}</div>
   <section class="plain" id="list">${wordList(s, all, q, f)}</section>`;
 };
@@ -112,7 +115,7 @@ const wordList = (s, all, q, f) => all.filter(w => (!q || norm(w.en + ' ' + w.uk
 V.progress = s => {
   const all = wordsOf(s), kn = all.filter(w => state(s, w.id) === 'known').length, rs = runsOf(s), t = dayNo(Date.now()), hd = hard(s);
   const per = [...Array(7)].map((_, i) => { const d = t - 6 + i; return { d, n: S.log.filter(l => l.sid === s.id && dayNo(l.ts) === d && l.ok).length }; }), mx = Math.max(1, ...per.map(p => p.n));
-  return `<div class="row sp"><h1>мій прогрес</h1>${foku(s.foku, 22, '', '--s:110px')}</div>
+  return `<div class="row sp"><h1>мій прогрес</h1>${bobik(s.foku, 'wow', '', '--s:116px')}</div>
   <section class="patch nums" style="--c:var(--rose)"><p><b>${kn} з ${all.length}</b>слів знаю</p><p><b>${streak(s)}</b>серія, днів</p><p><b>${rs.length}</b>вправ</p></section>
   <section class="plain"><h3>Правильні відповіді за тиждень</h3><div style="display:flex;gap:8px;align-items:flex-end;height:170px;margin-top:14px">${per.map(p => `<div style="flex:1;text-align:center;font-size:14px">${p.n || ''}<div style="height:${p.n / mx * 105}px;background:${p.d === t ? 'var(--plum)' : 'var(--rose)'};border-radius:9px 9px 3px 3px;min-height:4px"></div>${['чт', 'пт', 'сб', 'нд', 'пн', 'вт', 'ср'][p.d % 7]}</div>`).join('')}</div></section>
   <section class="stack"><h3>${hd.length ? 'Ще повторюємо' : 'Складних слів немає'}</h3>${hd.length ? `<div class="plain">${hd.map(w => wordRow(s, w)).join('')}</div><button class="btn full" ${act('runHard')}>Повторити складні слова</button>` : ''}</section>`;
@@ -157,25 +160,25 @@ V.run = s => {
   if (it.k === 'type') b = `<p class="big q">${esc(it.q)}</p>${it.gap ? `<p class="mut">${esc(w.uk)}</p>` : ''}<form class="stack" data-f="type"><input id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" lang="en" aria-label="Твоя відповідь" placeholder="твоя відповідь" value="${dv('ans')}" ${dis}>${asked ? '<button class="btn full">Перевірити</button>' : ''}</form>`;
   if (it.k === 'build') b = `<p class="big q">${esc(w.exu || w.uk)}</p><div class="toks line">${r.built.map((t, i) => `<button class="tok" ${dis} ${act('unput', { i })}>${esc(it.toks[t])}</button>`).join('')}</div><div class="toks">${it.toks.map((t, i) => r.built.includes(i) ? '' : `<button class="tok" ${act('put', { i })}>${esc(t)}</button>`).join('')}</div>${asked ? `<button class="btn full" ${act('checkBuild')} ${r.built.length < it.toks.length ? 'disabled' : ''}>Перевірити</button>` : ''}`;
   if (it.k === 'own') b = `<div><h1>${esc(w.en)}</h1><p class="mut">${esc(w.uk)}</p></div><p>Приклад: ${esc(w.ex || '')}</p><form class="stack" data-f="own"><textarea id="ans" lang="en" aria-label="Твоє речення" placeholder="Напиши речення про себе">${dv('ans')}</textarea><button class="btn full">Надіслати вчительці</button></form>`;
-  if (!asked && it.k !== 'cards') b += `<div class="fb ${r.st === 'bad' ? 'n' : ''}" role="status">${foku(s.foku, r.st === 'ok' ? [1, 9, 3][r.i % 3] : [6, 8][r.i % 2], 'pop')}<div><b>${r.st === 'ok' ? ['Так!', 'Чудово!', 'Саме так!'][r.i % 3] : 'Майже! Правильно так:'}</b>${r.st === 'bad' ? `<p>${esc(rightOf(it))}</p>` : ''}</div></div><button class="btn full" id="nextBtn" ${act('next')}>Далі</button>`;
+  if (!asked && it.k !== 'cards') b += `<div class="fb ${r.st === 'bad' ? 'n' : ''}" role="status">${bobik(s.foku, r.st === 'ok' ? ['smile', 'wow', 'laugh'][r.i % 3] : ['ask', 'oops'][r.i % 2], 'pop')}<div><b>${r.st === 'ok' ? ['Так!', 'Чудово!', 'Саме так!'][r.i % 3] : 'Майже! Правильно так:'}</b>${r.st === 'bad' ? `<p>${esc(rightOf(it))}</p>` : ''}</div></div><button class="btn full" id="nextBtn" ${act('next')}>Далі</button>`;
   return top + b;
 };
 V.result = s => {
   const r = ui.run, own = r.k === 'own', all = r.ok === r.n, miss = S.log.filter(l => l.run === r.id && !l.ok);
-  return `<section class="patch hero" style="text-align:center"><div><h1>${own ? 'надіслано!' : all ? 'без жодної помилки!' : 'готово!'}</h1><p style="font-weight:600;margin-top:8px">${own ? 'Учителька перевірить і відпише тобі тут.' : `${r.ok} з ${r.n} з першого разу`}</p></div>${foku(s.foku, all || own ? 22 : 1, 'pop', 'justify-self:center;margin-right:0')}</section>
+  return `<section class="patch hero" style="text-align:center"><div><h1>${own ? 'надіслано!' : all ? 'без жодної помилки!' : 'готово!'}</h1><p style="font-weight:600;margin-top:8px">${own ? 'Учителька перевірить і відпише тобі тут.' : `${r.ok} з ${r.n} з першого разу`}</p></div>${bobik(s.foku, own ? 'love' : all ? 'wow' : 'laugh', 'pop', 'justify-self:center;margin-right:0')}</section>
   ${miss.length ? `<section class="plain"><h3>Повернемося до цих слів</h3>${miss.map(m => `<div class="word"><b class="gr">${esc(m.en)}</b><span>${esc(wordsOf(s).find(w => w.id === m.wid)?.uk || m.right)}</span></div>`).join('')}</section>` : ''}<button class="btn full" ${act('go', { page: 'home' })}>На головну</button>`;
 };
 
 /* ---------- вчителька ---------- */
 const stat = s => { const rs = runsOf(s), week = S.log.filter(l => l.sid === s.id && Date.now() - l.ts < 7 * DAY); return { last: rs[0], bad: week.filter(l => !l.ok).length, tasks: s.units.reduce((n, u) => n + unitFor(s, u).kinds.length, 0), done: s.units.reduce((n, u) => n + unitFor(s, u).kinds.filter(k => k === 'own' ? S.subs.some(x => x.sid === s.id && x.uid === u) : everDone(s, u, k)).length, 0) }; };
-const stuCard = (s, i) => { const t = stat(s), q = t.last ? dayNo(Date.now()) - dayNo(t.last.ts) : 99; return `<button class="patch stu" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)', 'var(--cocoa)'][i % 4]}" ${act('go', { page: 'tStu', s: s.id, tab: 'res' })}>${foku(s.foku, q > 4 ? 18 : q > 1 ? 16 : 1)}<span class="gr"><b class="big" style="font-size:25px">${esc(s.name)}</b><br><span class="sm">${s.seen ? 'заходи: ' + ago(s.seen) + ', ' : ''}${t.last ? 'вправи: ' + ago(t.last.ts) : 'вправ ще не було'}</span><span class="row wrap" style="gap:6px;margin-top:6px"><span class="chip">${t.done} з ${t.tasks} вправ</span>${t.bad ? `<span class="chip hot">${plural(t.bad, 'помилка', 'помилки', 'помилок')}</span>` : ''}</span></span>${ic('next')}</button>`; };
+const stuCard = (s, i) => { const t = stat(s), q = t.last ? dayNo(Date.now()) - dayNo(t.last.ts) : 99; return `<button class="patch stu" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)', 'var(--cocoa)'][i % 4]}" ${act('go', { page: 'tStu', s: s.id, tab: 'res' })}>${bobik(s.foku, q > 4 ? 'sleep' : q > 1 ? 'tea' : 'smile')}<span class="gr"><b class="big" style="font-size:25px">${esc(s.name)}</b><br><span class="sm">${s.seen ? 'заходи: ' + ago(s.seen) + ', ' : ''}${t.last ? 'вправи: ' + ago(t.last.ts) : 'вправ ще не було'}</span><span class="row wrap" style="gap:6px;margin-top:6px"><span class="chip">${t.done} з ${t.tasks} вправ</span>${t.bad ? `<span class="chip hot">${plural(t.bad, 'помилка', 'помилки', 'помилок')}</span>` : ''}</span></span>${ic('next')}</button>`; };
 const subCard = x => `<form class="plain stack" data-f="sub" data-id="${x.id}"><p class="mut sm">${esc(stu(x.sid).name)}, слово ${esc(x.word)}, ${ago(x.ts)}</p><p style="font-size:19px;font-weight:700">${esc(x.text)}</p><input id="note-${x.id}" aria-label="Коментар для учня" placeholder="Коментар для учня" value="${dv('note-' + x.id)}"><div class="row"><button class="btn s gr" value="ok">Зарахувати</button><button class="btn lt s gr" value="fix">Повернути</button></div></form>`;
 V.tHome = () => {
   const subs = S.subs.filter(x => x.status === 'new'), act7 = S.students.filter(s => runsOf(s)[0] && dayNo(runsOf(s)[0].ts) === dayNo(Date.now())).length;
   const top = {}; S.log.filter(l => !l.ok && Date.now() - l.ts < 7 * DAY).forEach(l => { (top[l.en] ||= []).push(l); });
   const list = Object.entries(top).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
-  return `<div class="row sp"><div><h1>домашка</h1><p class="mut">Сьогодні займалися: ${act7} з ${S.students.length}</p></div>${foku('blue', 15, '', '--s:110px')}</div>
-  <div class="cols split"><section class="stack">${S.students.map(stuCard).join('') || `<div class="fb">${foku('blue', 3)}<div><b>Кабінет готовий</b><p>Почни із заготовок, а потім додай першого учня.</p></div></div>`}</section>
+  return `<div class="row sp"><div><h1>домашка</h1><p class="mut">Сьогодні займалися: ${act7} з ${S.students.length}</p></div>${bobik('black', 'hi', '', '--s:116px')}</div>
+  <div class="cols split"><section class="stack">${S.students.map(stuCard).join('') || `<div class="fb">${bobik('black', 'laugh')}<div><b>Кабінет готовий</b><p>Почни із заготовок, а потім додай першого учня.</p></div></div>`}</section>
   <div class="stack" style="gap:22px"><section class="stack"><h2>на перевірку</h2>${subs.map(subCard).join('') || '<p class="mut">Усе перевірено.</p>'}</section>
   <section class="plain"><h3>Найчастіші помилки за тиждень</h3>${list.map(([w, l]) => `<div class="word"><b class="gr">${esc(w)}</b><span class="mut sm">${[...new Set(l.map(x => stu(x.sid)?.name))].map(esc).join(', ')}</span><span class="chip hot">${l.length}</span></div>`).join('') || '<p class="mut">Помилок не було.</p>'}</section></div></div>`;
 };
@@ -196,25 +199,25 @@ V.edit = () => {
   const s = ui.s && stu(ui.s), t = tpl(ui.u), o = s && (s.ov[ui.u] || { w: {}, add: [] }), kinds = s ? unitFor(s, ui.u).kinds : null;
   const rows = s ? t.words.map(w => ({ ...w, ...(o.w[w.id] || {}), off: o.w[w.id] === 0, mine: !!o.w[w.id] })).concat(o.add.map(w => ({ ...w, own: 1, mine: 1 }))) : t.words;
   const form = w => `<form class="plain stack" data-f="word" data-id="${w.id || ''}"><div class="cols two" style="gap:12px"><label>Слово<input id="w-en" lang="en" required value="${dv('w-en', w.en)}"></label><label>Переклад<input id="w-uk" required value="${dv('w-uk', w.uk)}"></label><label>Приклад<input id="w-ex" lang="en" value="${dv('w-ex', w.ex)}"></label><label>Переклад прикладу<input id="w-exu" value="${dv('w-exu', w.exu)}"></label></div><p class="mut sm">Щоб працювала вправа «впиши слово», приклад має містити це слово.</p><div class="row"><button class="btn s">Зберегти</button><button type="button" class="btn lt s" ${act('editWord', { id: '' })}>Скасувати</button></div></form>`;
-  return head(`<h1>${esc(t.title)}</h1>`, s ? { page: 'tStu', s: s.id, tab: 'mat' } : { page: 'tMat' }) + `<section class="fb" style="background:${s ? 'var(--mauve)' : 'var(--beige)'}">${foku(s ? s.foku : 'blue', s ? 2 : 8)}<div><b>${s ? `Особиста версія: ${esc(s.name)}` : 'Це сама заготовка'}</b><p>${s ? 'Заготовка й інші учні не зміняться.' : 'Зміни побачать усі, хто має цей юніт. Особисті правки учнів збережуться.'}</p></div></section>
+  return head(`<h1>${esc(t.title)}</h1>`, s ? { page: 'tStu', s: s.id, tab: 'mat' } : { page: 'tMat' }) + `<section class="fb" style="background:${s ? 'var(--mauve)' : 'var(--beige)'}">${bobik(s ? s.foku : 'black', s ? 'smile' : 'oops')}<div><b>${s ? `Особиста версія: ${esc(s.name)}` : 'Це сама заготовка'}</b><p>${s ? 'Заготовка й інші учні не зміняться.' : 'Зміни побачать усі, хто має цей юніт. Особисті правки учнів збережуться.'}</p></div></section>
   ${s ? `<section class="stack"><h3>Комбінація вправ</h3><div class="ck">${Object.keys(KINDS).map(k => `<button ${act('kind', { k })} aria-pressed="${kinds.includes(k)}">${KINDS[k].name}</button>`).join('')}</div></section>` : ''}
   <section class="stack"><div class="row sp"><h3>Слова</h3><button class="btn s" ${act('editWord', { id: 'new' })}>${ic('plus')} Додати слово</button></div>${ui.word === 'new' ? form({}) : ''}
   <div class="stack">${rows.map(w => ui.word === w.id ? form(w) : `<div class="plain row ${w.off ? 'off' : ''}"><div class="gr"><b>${esc(w.en)}</b> <span class="mut">${esc(w.uk)}</span> ${w.off ? '<span class="chip">приховано</span>' : w.own ? '<span class="chip mine">додано</span>' : w.mine ? '<span class="chip mine">змінено</span>' : ''}<p class="sm">${esc(w.ex || '')}</p></div>${s && !w.own && (w.off || w.mine) ? `<button class="ib" ${act('resetWord', { id: w.id })} aria-label="Повернути як у заготовці: ${esc(w.en)}">${ic('undo')}</button>` : ''}${w.off ? '' : `<button class="ib" ${act('editWord', { id: w.id })} aria-label="Редагувати ${esc(w.en)}">${ic('pen')}</button><button class="ib" ${act('dropWord', { id: w.id })} aria-label="Прибрати ${esc(w.en)}">${ic('x')}</button>`}</div>`).join('') || '<p class="mut">Додай перше слово.</p>'}</div></section>`;
 };
-V.tMat = () => `<div class="row sp"><h1>заготовки</h1>${foku('blue', 12, '', '--s:110px')}</div><section class="cols two">${S.templates.map((t, i) => { const who = S.students.filter(s => s.units.includes(t.id)); return `<button class="patch stack" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)', 'var(--cocoa)'][i % 4]}" ${act('go', { page: 'edit', u: t.id, s: '' })}><span><b class="big" style="font-size:28px">${esc(t.title)}</b><br>${esc(t.uk)}</span><span class="sm">${esc(t.level)}, ${plural(t.words.length, 'слово', 'слова', 'слів')}. ${who.length ? 'Мають: ' + who.map(s => esc(s.name)).join(', ') : 'Ще нікому не додано'}</span></button>`; }).join('')}</section>${live && !S.templates.length ? `<button class="btn s" style="justify-self:start" ${act('samples')}>Додати три приклади юнітів</button>` : ''}
+V.tMat = () => `<div class="row sp"><h1>заготовки</h1>${bobik('black', 'tea', '', '--s:116px')}</div><section class="cols two">${S.templates.map((t, i) => { const who = S.students.filter(s => s.units.includes(t.id)); return `<button class="patch stack" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)', 'var(--cocoa)'][i % 4]}" ${act('go', { page: 'edit', u: t.id, s: '' })}><span><b class="big" style="font-size:28px">${esc(t.title)}</b><br>${esc(t.uk)}</span><span class="sm">${esc(t.level)}, ${plural(t.words.length, 'слово', 'слова', 'слів')}. ${who.length ? 'Мають: ' + who.map(s => esc(s.name)).join(', ') : 'Ще нікому не додано'}</span></button>`; }).join('')}</section>${live && !S.templates.length ? `<button class="btn s" style="justify-self:start" ${act('samples')}>Додати три приклади юнітів</button>` : ''}
   <form class="plain stack" data-f="tpl"><h3>Нова заготовка</h3><div class="cols two" style="gap:12px"><label>Назва англійською<input id="t-en" required value="${dv('t-en')}"></label><label>Назва українською<input id="t-uk" value="${dv('t-uk')}"></label></div><button class="btn s" style="justify-self:start">Створити</button></form>`;
 V.tStus = () => `<h1>учні</h1><div class="cols split"><section class="stack">${S.students.map(stuCard).join('')}</section>
   <form class="plain stack" data-f="stu"><h3>Новий учень</h3><label>Ім’я<input id="n-name" required value="${dv('n-name')}"></label><label>Слова дня<select id="n-group"><option value="teen" ${ui.draft['n-group'] === 'teen' ? 'selected' : ''}>підліткові</option><option value="adult" ${ui.draft['n-group'] === 'adult' ? 'selected' : ''}>дорослі</option></select></label><label>Рівень<input id="n-level" placeholder="A1" value="${dv('n-level')}"></label><button class="btn">Додати учня</button></form></div>`;
 
 /* ---------- показ ---------- */
 const NAV = {
-  s: [['home', 'сьогодні', 'home', 'var(--rose)'], ['words', 'слова', 'book', 'var(--beige)'], ['progress', 'прогрес', 'chart', 'var(--mauve)'], ['pick', 'Фоку', 'heart', 'var(--cocoa)']],
+  s: [['home', 'сьогодні', 'home', 'var(--rose)'], ['words', 'слова', 'book', 'var(--beige)'], ['progress', 'прогрес', 'chart', 'var(--mauve)'], ['pick', 'Бобік', 'heart', 'var(--cocoa)']],
   t: [['tHome', 'домашка', 'home', 'var(--rose)'], ['tStus', 'учні', 'people', 'var(--beige)'], ['tMat', 'заготовки', 'book', 'var(--mauve)'], ['gate', 'вийти', 'out', 'var(--cocoa)']]
 };
 const isT = p => /^t[A-Z]|^edit/.test(p);
 function render(top) {
   const s = ui.me && stu(ui.me), t = isT(ui.page), bare = ['gate', 'run', 'result', 'wait', 'code', 'sign'].includes(ui.page) || (ui.page === 'pick' && !s.foku);
-  const c = COLORS[ui.page === 'pick' ? ui.color || s.foku || 'lilac' : s?.foku || 'lilac'];
+  const c = COLORS[look(ui.page === 'pick' ? ui.color || s.foku : s?.foku)];
   document.documentElement.style.setProperty('--f', c[1]); document.documentElement.style.setProperty('--fl', c[2]);
   const r = $('#root'); r.className = 'app' + (t ? ' wide' : '') + (bare ? ' nonav' : ''); r.innerHTML = V[ui.page](s);
   $('#nav').innerHTML = bare ? '' : `<nav aria-label="Розділи">${NAV[t ? 't' : 's'].map(n => `<button class="tab" style="--c:${n[3]}" ${act('go', { page: n[0] })} ${ui.page === n[0] ? 'aria-current="page"' : ''}>${ic(n[2], 1)}<span>${n[1]}</span></button>`).join('')}</nav>${!t ? `<button class="ib" style="position:absolute;top:18px;right:max(18px,calc(50% - 282px));z-index:4;${ui.page === 'home' ? 'margin:16px' : 'display:none'}" ${act('go', { page: 'gate' })} aria-label="${ui.preview ? 'Назад у кабінет' : 'Вийти'}">${ic('out')}</button>` : ''}`;
@@ -234,7 +237,7 @@ const A = {
       Sync.leave().then(() => { S = null; ui = { page: 'code', draft: {} }; render(1); }); return 'no'; }
     ui.sure2 = ''; if (d.page === 'tStu' && ['tHome', 'tStus'].includes(ui.page)) ui.from = ui.page; for (const k of ['s', 'u', 'tab']) if (k in d) ui[k] = d[k]; ui.page = d.page; ui.word = null; ui.color = null; ui.draft = {}; },
   tab: d => { ui.tab = d.t; ui.sure = ''; }, color: d => { ui.color = d.c; return 'keep'; },
-  takeFoku: () => { const s = stu(ui.me); s.foku = ui.color || s.foku || 'lilac'; ui.page = 'home'; },
+  dress: () => { const s = stu(ui.me); s.foku = ui.color || s.foku || 'black'; ui.page = 'home'; },
   reset: () => { S = seed(); ui = { page: 'gate', draft: {} }; toast('Приклад скинуто'); },
   say: d => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.t); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.speak(u); } catch {} return 'no'; },
   saveWord: () => { const s = stu(ui.me), w = daily(s); s.saved.push({ id: 'd-' + w[0], en: w[0], uk: w[1], ex: w[2], daily: 1 }); toast('Слово у словнику'); return 'keep'; },
