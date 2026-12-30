@@ -1,0 +1,6 @@
+{
+  // Cloudflare: сайт без збірки, файли віддаються як є
+  "name": "bobik-space",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./" }
+}
