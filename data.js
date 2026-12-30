@@ -75,12 +75,21 @@ const DAILY = {
   ]
 };
 
-// Светри Бобіка: назва, колір картки, світлий тон
-const COLORS = {
-  black: ['classic black', '#A9AFC2', '#E9EBF1'], blue: ['blue', '#4A8CFF', '#E6F1FF'], lilac: ['lilac', '#B7A5FF', '#EDE9FF'],
-  pink: ['dusty pink', '#F4A8B7', '#FDE8EC'], mint: ['mint', '#9BD9C2', '#E7F9F3'], cream: ['cream', '#E6D1BA', '#FBF6EE'],
-  cocoa: ['cocoa', '#A98B78', '#EDE2D9'], butter: ['butter', '#FFD77A', '#FFF4D9'], sage: ['sage', '#A8B69A', '#E8F0E4'], berry: ['berry', '#B97AA7', '#F4E6F1']
+// Гардероб Бобіка. need: скільки сердечок треба назбирати, щоб річ відкрилася (сердечка не витрачаються).
+// Порядок речей не міняти й нові додавати в кінець: вибір учня зберігається як номери речей.
+const SLOTS = ['hat', 'neck', 'eyes', 'bag', 'extra'];
+const WEAR = {
+  hat: [['beanie', 'beanie', 'шапка', 0], ['cream', 'cream beanie', 'кремова шапка', 20], ['cap', 'cap', 'кепка', 0], ['ushanka', 'trapper hat', 'шапка-вушанка', 120], ['beret', 'beret', 'берет', 60],
+    ['bucket', 'bucket hat', 'панама', 80], ['cat', 'cat beanie', 'шапка з вушками', 150], ['phones', 'headphones', 'навушники', 100], ['goggles', 'goggles', 'льотні окуляри', 200], ['party', 'party hat', 'святковий ковпак', 50]],
+  neck: [['scarf', 'scarf', 'шарф', 0], ['music', 'headphones', 'навушники на шиї', 90]],
+  eyes: [['shades', 'sunglasses', 'сонцезахисні окуляри', 40]],
+  bag: [['bag', 'crossbody bag', 'сумка через плече', 70]],
+  extra: [['rose', 'rose', 'троянда', 30]]
 };
+const TABS = [['hats', ['hat'], 'hat'], ['tops', [], 'top'], ['accessories', ['neck', 'eyes'], 'specs'], ['bags', ['bag'], 'bag'], ['extras', ['extra'], 'spark']];
+// Готові образи: номери речей у порядку SLOTS, 0 означає «без речі»
+const SETS = [['winter walk', '1.1.0.1.0'], ['off duty', '3.0.1.0.0'], ['music day', '0.2.0.0.0'], ['party time', '10.0.0.0.1'], ['snow day', '4.1.0.0.0'], ['artist', '5.1.0.0.1'], ['just Bobik', '0.0.0.0.0']];
+const HEART = 10; // сердечок за правильну відповідь
 
 // Вигадані учні з історією, щоб було що дивитися в кабінеті
 function seed() {
@@ -107,8 +116,8 @@ function seed() {
     students: [
       { id: 'marta', name: 'Марта', group: 'teen', level: 'A1', foku: null, units: ['home'], saved: [],
         ov: { home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: ['cards', 'choose', 'type', 'own'] } } },
-      { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: 'blue', units: ['day'], saved: [], ov: {} },
-      { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: 'sage', units: ['food'], saved: [], ov: {} }
+      { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: '3.0.0.1.0', units: ['day'], saved: [], ov: {} },
+      { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: '0.1.0.0.0', units: ['food'], saved: [], ov: {} }
     ],
     subs: [
       { id: 's1', sid: 'marta', uid: 'home', word: 'sofa', text: 'My dog sleep on the sofa.', ts: now - 35e5, status: 'new', note: '' },
