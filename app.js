@@ -1,0 +1,300 @@
+{
+const KEY = 'student-space-1', DAY = 864e5;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+const uid = () => crypto.randomUUID();
+const dayNo = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); };
+const plural = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c);
+const ago = t => { const d = dayNo(Date.now()) - dayNo(t); return d <= 0 ? 'сьогодні' : d === 1 ? 'вчора' : plural(d, 'день', 'дні', 'днів') + ' тому'; };
+
+let offNote = 0, back = null, S, ui = { page: 'gate', draft: {} };
+const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 1) return d; } catch {} return seed(); };
+const live = Sync.on;
+const save = () => { if (live) { if (ui.preview || !S) return; Sync.keep(S); Sync.push(() => S).then(ok => { if (!ok && !offNote) { offNote = 1; toast('Немає зв’язку. Збережу, щойно він з’явиться'); } if (ok) offNote = 0; }); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+/* ---------- дані ---------- */
+const stu = id => S.students.find(s => s.id === id);
+const tpl = id => S.templates.find(t => t.id === id);
+const ovOf = (s, u) => s.ov[u] ||= { w: {}, add: [], kinds: null };
+// Те, що бачить конкретний учень: заготовка + лише його зміни
+function unitFor(s, id) {
+  const t = tpl(id), o = s.ov[id] || { w: {}, add: [] };
+  const words = t.words.filter(w => o.w[w.id] !== 0).map(w => o.w[w.id] ? { ...w, ...o.w[w.id], mine: 1 } : w).concat(o.add.map(w => ({ ...w, mine: 1 })));
+  return { ...t, words, kinds: o.kinds || Object.keys(KINDS) };
+}
+const wordsOf = s => s.units.flatMap(u => unitFor(s, u).words.map(w => ({ ...w, uid: u })));
+const tries = (s, w) => S.log.filter(l => l.sid === s.id && l.wid === w);
+const state = (s, w) => { const t = tries(s, w); if (!t.length) return 'new'; if (!t.at(-1).ok) return 'hard'; return t.length > 1 && t.at(-2).ok ? 'known' : 'learning'; };
+const hard = s => wordsOf(s).filter(w => state(s, w.id) === 'hard');
+const runsOf = s => S.runs.filter(r => r.sid === s.id).sort((a, b) => b.ts - a.ts);
+const doneToday = (s, u, k) => S.runs.some(r => r.sid === s.id && r.uid === u && r.kind === k && dayNo(r.ts) === dayNo(Date.now()));
+const everDone = (s, u, k) => S.runs.some(r => r.sid === s.id && r.uid === u && r.kind === k);
+function streak(s) {
+  const days = new Set(S.runs.filter(r => r.sid === s.id).map(r => dayNo(r.ts))); let d = dayNo(Date.now()), n = 0;
+  if (!days.has(d)) d--; while (days.has(d)) { n++; d--; } return n;
+}
+const daily = s => { const l = DAILY[s.group] || DAILY.adult; return l[dayNo(Date.now()) % l.length]; };
+
+/* ---------- дрібні частини ---------- */
+const foku = (c, p, cls = '', st = '') => `<i class="foku ${cls}" aria-hidden="true" style="background-image:url(img/foku-${COLORS[c] ? c : 'lilac'}.webp);background-position:${p % 6 * 20}% ${(p / 6 | 0) * 100 / 3}%;${st}"></i>`;
+const P = {
+  home: 'M4 11l8-7 8 7v8a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19zM10 20v-5h4v5', book: 'M12 6.5C9.5 4.7 6.500 4.500 3.500 5v13.500c3-.5 6-.3 8.500 1.500 2.500-1.800 5.500-2 8.500-1.500V5c-3-.5-6-.3-8.500 1.500zM12 6.500V20',
+  chart: 'M5 20v-7M12 20V5M19 20v-10', heart: 'M12 20C5 15 3 11.500 3.500 8.500 4.200 5 9 4 12 8c3-4 7.800-3 8.500.5C21 11.500 19 15 12 20z', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
+  x: 'M6 6l12 12M18 6L6 18', ok: 'M5 12.500l4.500 4.500L19 7.500', snd: 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11', pen: 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', plus: 'M12 5v14M5 12h14',
+  people: 'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 010 6.500M17.500 14.500c2.300.6 3.500 2.500 3.500 5.500', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', undo: 'M8 5L4 9l4 4M4 9h9a6 6 0 010 12H9'
+};
+const ic = (n, st) => `<svg class="i ${st ? 'st' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const act = (a, v = {}) => `data-a="${a}" ` + Object.entries(v).map(([k, x]) => `data-${k}="${esc(x)}"`).join(' ');
+const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const say = t => canSpeak ? `<button class="ib" ${act('say', { t })} aria-label="Послухати ${esc(t)}">${ic('snd')}</button>` : '';
+const dv = (id, v = '') => esc(ui.draft[id] ?? v);
+const head = (t, back, right = '') => `<div class="row"><button class="ib" ${act('go', back)} aria-label="Назад">${ic('back')}</button><div class="gr">${t}</div>${right}</div>`;
+let tt; const toast = t => { $('#live').innerHTML = `<div class="toast">${esc(t)}</div>`; clearTimeout(tt); tt = setTimeout(() => $('#live').innerHTML = '', 2600); };
+
+/* ---------- учень ---------- */
+const HELLO = [
+  ['hi', 'Як добре, що ти тут! Почнемо з малого?', 3], ['hey hey', 'Сьогодні вистачить і десяти хвилин.', 1], ['look who is here', 'Слова вже чекають на тебе.', 9],
+  ['welcome back', 'Бери чай, далі я підкажу.', 16], ['hello, sunshine', 'Покажеш, що пам’ятаєш?', 5], ['knock knock', 'Це я, твоя щоденна англійська.', 2], ['oh, it is you', 'Найкраща частина мого дня.', 10]
+];
+const V = {};
+const field = (id, l, t, x = '') => `<label>${l}<input id="${id}" type="${t}" required ${x} ${t === 'password' ? '' : `value="${dv(id)}"`}></label>`;
+V.wait = () => `<div style="min-height:80dvh;display:grid;place-content:center;justify-items:center;gap:10px">${foku('lilac', 12, 'bob', '--s:190px')}<p class="mut">${ui.why ? esc(ui.why) : 'Відкриваю твій простір'}</p>${ui.why ? `<button class="btn s" ${act('retry')}>Спробувати ще раз</button>` : ''}</div>`;
+V.code = () => `<img class="flower" src="img/flower.svg" alt=""><div style="padding-top:36px"><h1>your little<br>English world</h1></div>
+  <div style="display:grid;justify-items:center">${foku('lilac', 3, 'bob', '--s:220px')}</div>
+  <form class="patch stack" style="--c:var(--rose)" data-f="code"><h2>привіт! який твій код?</h2><input id="code" required aria-label="Код учня" placeholder="ABCDE-FGHJK" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-size:22px;letter-spacing:.08em;text-align:center" value="${dv('code')}">${ui.why ? `<p role="alert"><b>${esc(ui.why)}</b></p>` : ''}<button class="btn full" ${ui.busy ? 'disabled' : ''}>Увійти</button><p class="sm">Код дає вчителька. Вводити його треба лише раз на кожному пристрої.</p></form>
+  <button class="btn lt s" style="justify-self:center" ${act('go', { page: 'sign' })}>Я вчителька</button>`;
+V.sign = () => head('<h1>кабінет</h1>', { page: 'code' }) + `<form class="patch stack" style="--c:var(--beige)" data-f="sign">${field('email', 'Пошта', 'email', 'autocomplete="username"')}${field('pass', 'Пароль', 'password', 'minlength="8" autocomplete="current-password"')}${ui.why ? `<p role="alert"><b>${esc(ui.why)}</b></p>` : ''}<button class="btn full" value="in" ${ui.busy ? 'disabled' : ''}>Увійти</button><button class="btn lt full" value="up" ${ui.busy ? 'disabled' : ''}>Створити кабінет</button><p class="sm">Кабінет один: його отримує перший акаунт.</p></form>`;
+V.gate = () => `<img class="flower" src="img/flower.svg" alt="">
+  <div style="padding-top:36px"><h1>your little<br>English world</h1><p class="mut" style="margin-top:10px;max-width:26ch">Обери, чиїми очима подивитися. Усі учні тут вигадані.</p></div>
+  <div class="gate">${S.students.map((s, i) => `<button class="patch" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)'][i % 3]}" ${act('login', { s: s.id })}>${foku(s.foku, s.foku ? [3, 5, 12][i % 3] : 0)}<span><b class="big" style="font-size:27px">${esc(s.name)}</b><br><span class="sm">${s.foku ? 'учень, ' + esc(s.level) : 'перший вхід, ще без Фоку'}</span></span></button>`).join('')}</div>
+  <button class="btn full" ${act('go', { page: 'tHome' })}>Я вчителька ${ic('next')}</button>
+  <button class="btn lt s" style="justify-self:center" ${act('reset')}>Скинути приклад до початку</button>`;
+
+V.pick = s => {
+  const c = ui.color || s.foku || 'lilac';
+  return `<img class="flower" src="img/flower.svg" alt="">${s.foku ? head('', { page: 'home' }) : '<div style="height:20px"></div>'}
+  <div><h1>choose<br>your Foku</h1><p class="mut" style="margin-top:8px">Обери, хто вчитиметься з тобою.<br>Колір можна змінити пізніше.</p></div>
+  <div style="display:grid;justify-items:center">${foku(c, 1, 'bob', '--s:236px')}<b class="big" style="font-size:25px">${COLORS[c][0]}</b></div>
+  <div class="pick">${Object.keys(COLORS).map(k => `<button ${act('color', { c: k })} aria-pressed="${k === c}" aria-label="${COLORS[k][0]}">${foku(k, 0)}</button>`).join('')}</div>
+  <button class="btn full" ${act('takeFoku')}>Це мій Фоку ${ic('next')}</button>`;
+};
+
+V.home = s => {
+  const h = HELLO[dayNo(Date.now()) % HELLO.length], w = daily(s), n = streak(s), today = dayNo(Date.now()), dow = (new Date().getDay() + 6) % 7;
+  const days = new Set(runsOf(s).map(r => dayNo(r.ts))), uId = s.units.at(-1), u = uId && unitFor(s, uId), hd = hard(s);
+  const next = u && u.kinds.find(k => !doneToday(s, uId, k)), notes = S.subs.filter(x => x.sid === s.id && x.status !== 'new' && !x.seen);
+  const saved = s.saved.some(x => x.en === w[0]);
+  return `<section class="patch hero"><div><h1>${h[0]}, ${esc(s.name)}!</h1><p class="say">${h[1]}</p></div>${foku(s.foku, h[2], 'bob')}</section>
+  <section><div class="row sp" style="margin-bottom:8px"><h3>${n ? plural(n, 'день', 'дні', 'днів') + ' поспіль' : 'Почнімо нову серію'}</h3></div>
+    <div class="week">${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map((d, i) => { const on = days.has(today - dow + i); return `<div class="${on ? 'on' : ''} ${i === dow ? 'now' : ''}">${d}<b>${on ? ic('ok') : new Date(Date.now() + (i - dow) * DAY).getDate()}</b></div>`; }).join('')}</div></section>
+  ${notes.map(x => `<section class="fb" style="background:var(--mauve)">${foku(s.foku, 4)}<div class="gr"><b>Відповідь учительки</b><p>«${esc(x.text)}»</p><p>${esc(x.note || (x.status === 'ok' ? 'Зараховано!' : 'Спробуй переписати це речення.'))}</p><button class="btn s" style="margin-top:8px" ${act('seen', { id: x.id })}>Зрозуміло</button></div></section>`).join('')}
+  <section class="patch wod" style="--c:var(--beige)"><div class="row sp"><p><b>слово дня</b></p>${say(w[0])}</div><p class="big">${esc(w[0])}</p><p style="font-weight:700;margin:6px 0 10px">${esc(w[1])}</p><p>${esc(w[2])}</p><p class="mut sm" style="margin:2px 0 14px">${esc(w[3])}</p>
+    <button class="btn s ${saved ? 'lt' : ''}" ${act('saveWord')} ${saved ? 'disabled' : ''}>${saved ? 'Уже в моєму словнику' : 'Додати в мій словник'}</button></section>
+  ${u ? `<section class="stack"><div class="row sp"><div><h2>з минулого уроку</h2><p class="mut">${esc(u.title)}, ${plural(u.words.length, 'слово', 'слова', 'слів')}</p></div><button class="btn lt s" ${act('go', { page: 'unit', u: uId })}>Слова</button></div>
+    ${u.kinds.map(k => { const d = doneToday(s, uId, k); return `<button class="step ${d ? 'done' : ''}" ${act('run', { u: uId, k })}>${foku(s.foku, KINDS[k].pose)}<span class="gr"><b>${KINDS[k].name}</b><span class="mut sm">${d ? 'зроблено сьогодні' : KINDS[k].task}</span></span>${ic(d ? 'ok' : 'next')}</button>`; }).join('')}
+    ${hd.length ? `<button class="step" style="background:#f7dcdc" ${act('runHard')}>${foku(s.foku, 21)}<span class="gr"><b>складні слова</b><span class="sm">${hd.slice(0, 3).map(x => esc(x.en)).join(', ')}${hd.length > 3 ? ' та інші' : ''}</span></span>${ic('next')}</button>` : ''}
+    ${next ? `<button class="btn full" ${act('run', { u: uId, k: next })}>${u.kinds.some(k => doneToday(s, uId, k)) ? 'Продовжити' : 'Почати'}</button>` : `<div class="fb">${foku(s.foku, 23)}<b>На сьогодні все. Пишаюся тобою!</b></div>`}</section>` : `<section class="fb">${foku(s.foku, 18)}<b>Матеріалу поки немає. Після уроку він з’явиться тут.</b></section>`}`;
+};
+
+const wordRow = (s, w) => { const st = state(s, w.id); return `<div class="word"><div class="gr"><b>${esc(w.en)}</b> <span class="mut">${esc(w.uk)}</span><p class="sm">${esc(w.ex || '')}</p></div>${st === 'hard' ? '<span class="chip hot">складне</span>' : st === 'known' ? '<span class="chip ok">знаю</span>' : ''}${say(w.en)}</div>`; };
+V.unit = s => { const u = unitFor(s, ui.u); return head('', { page: 'home' }) + `<section class="patch row" style="--c:color-mix(in srgb,var(--f) 45%,#fffaf6)"><div class="gr"><h1>${esc(u.title)}</h1><p>${esc(u.uk)}, ${esc(u.level)}</p></div>${foku(s.foku, 12, '', '--s:118px')}</section><section class="plain">${u.words.map(w => wordRow(s, w)).join('') || '<p>Тут поки порожньо.</p>'}</section>`; };
+
+V.words = s => {
+  const q = norm(ui.draft.find || ''), f = ui.filter || 'all', all = wordsOf(s).concat(s.saved);
+  return `<div class="row sp"><h1>мої слова</h1>${foku(s.foku, 14, '', '--s:92px')}</div><input id="find" type="search" placeholder="Знайти слово" aria-label="Знайти слово" value="${dv('find')}">
+  <div class="ck">${[['all', 'усі'], ['hard', 'складні'], ['known', 'знаю'], ['daily', 'слова дня']].map(x => `<button ${act('filter', { f: x[0] })} aria-pressed="${f === x[0]}">${x[1]}</button>`).join('')}</div>
+  <section class="plain" id="list">${wordList(s, all, q, f)}</section>`;
+};
+const wordList = (s, all, q, f) => all.filter(w => (!q || norm(w.en + ' ' + w.uk).includes(q)) && (f === 'all' || (f === 'daily' ? w.daily : state(s, w.id) === f))).map(w => wordRow(s, w)).join('') || '<p>Нічого не знайшлося.</p>';
+
+V.progress = s => {
+  const all = wordsOf(s), kn = all.filter(w => state(s, w.id) === 'known').length, rs = runsOf(s), t = dayNo(Date.now()), hd = hard(s);
+  const per = [...Array(7)].map((_, i) => { const d = t - 6 + i; return { d, n: S.log.filter(l => l.sid === s.id && dayNo(l.ts) === d && l.ok).length }; }), mx = Math.max(1, ...per.map(p => p.n));
+  return `<div class="row sp"><h1>мій прогрес</h1>${foku(s.foku, 22, '', '--s:110px')}</div>
+  <section class="patch nums" style="--c:var(--rose)"><p><b>${kn} з ${all.length}</b>слів знаю</p><p><b>${streak(s)}</b>серія, днів</p><p><b>${rs.length}</b>вправ</p></section>
+  <section class="plain"><h3>Правильні відповіді за тиждень</h3><div style="display:flex;gap:8px;align-items:flex-end;height:170px;margin-top:14px">${per.map(p => `<div style="flex:1;text-align:center;font-size:14px">${p.n || ''}<div style="height:${p.n / mx * 105}px;background:${p.d === t ? 'var(--plum)' : 'var(--rose)'};border-radius:9px 9px 3px 3px;min-height:4px"></div>${['чт', 'пт', 'сб', 'нд', 'пн', 'вт', 'ср'][p.d % 7]}</div>`).join('')}</div></section>
+  <section class="stack"><h3>${hd.length ? 'Ще повторюємо' : 'Складних слів немає'}</h3>${hd.length ? `<div class="plain">${hd.map(w => wordRow(s, w)).join('')}</div><button class="btn full" ${act('runHard')}>Повторити складні слова</button>` : ''}</section>`;
+};
+
+/* ---------- вправи ---------- */
+function makeItem(s, u, w, k, pool) {
+  const has = w.ex && w.ex.toLowerCase().includes(w.en.toLowerCase());
+  if (k === 'build' && (!w.ex || w.ex.split(' ').length < 3)) k = 'type';
+  const it = { k, uid: u, w };
+  if (k === 'choose') it.opts = shuffle([w.uk, ...shuffle([...new Set(pool.map(x => x.uk))].filter(x => x !== w.uk)).slice(0, 3)]);
+  if (k === 'type') { it.gap = has; it.q = has ? w.ex.replace(new RegExp(w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '____') : w.uk; }
+  if (k === 'build') it.toks = shuffle(w.ex.split(' '));
+  return it;
+}
+function startRun(s, u, k, words) {
+  const ks = k === 'hard' ? ['choose', 'type'] : [k];
+  const pool = wordsOf(s).concat(tpl(u).words), list = k === 'own' ? shuffle(words).slice(0, 3) : shuffle(words);
+  if (!list.length) return toast('Тут ще немає слів');
+  Object.assign(ui, { page: 'run', run: { id: uid(), uid: u, k, i: 0, n: list.length, ok: 0, st: 'ask', built: [], q: list.map((w, i) => makeItem(s, w.uid || u, w, ks[i % ks.length], pool)) } });
+  ui.draft.ans = '';
+}
+const rightOf = it => it.k === 'choose' ? it.w.uk : it.k === 'build' ? it.w.ex : it.w.en;
+function answer(s, ans, ok) {
+  const r = ui.run, it = r.q[r.i], w = it.w;
+  r.st = ok ? 'ok' : 'bad'; r.ans = ans;
+  if (it.again) return;
+  if (ok) r.ok++; else r.q.push({ ...it, again: 1, toks: it.toks && shuffle(it.toks), opts: it.opts && shuffle(it.opts) });
+  S.log.push({ id: uid(), run: r.id, sid: s.id, uid: it.uid, kind: it.k, wid: w.id, en: w.en, q: it.k === 'choose' ? w.en : it.k === 'type' ? it.q : it.k === 'build' ? w.exu || w.uk : w.uk, ans, right: rightOf(it), ok, ts: Date.now() });
+}
+function finish(s) {
+  const r = ui.run; S.runs.push({ id: r.id, sid: s.id, uid: r.uid, kind: r.k, ts: Date.now(), ok: r.ok, total: r.n }); ui.page = 'result';
+}
+V.run = s => {
+  const r = ui.run, it = r.q[r.i], w = it.w, asked = r.st === 'ask', dis = asked ? '' : 'disabled';
+  const top = `<div class="row"><button class="ib" ${act('quit')} aria-label="Закрити вправу">${ic('x')}</button><div class="bar gr"><i style="width:${r.i / r.q.length * 100}%"></i></div><span class="mut">${r.i + 1} з ${r.q.length}</span></div>
+    <p class="mut">${it.k === 'type' && !it.gap ? 'Напиши англійською' : KINDS[it.k].task}${it.again ? ', ще одна спроба' : ''}</p>`;
+  let b = '';
+  if (it.k === 'cards') b = `<button class="patch flip" ${act('flip')}>${r.open ? `<span class="big">${esc(w.uk)}</span><span>${esc(w.ex || '')}</span>` : `<span class="big">${esc(w.en)}</span><span class="mut">торкнись, щоб перевірити</span>`}</button>
+    ${r.open ? `<div class="row"><button class="btn lt gr" ${act('card', { ok: 0 })}>Ще не знаю</button><button class="btn gr" ${act('card', { ok: 1 })}>Знаю</button></div>` : `<div class="row" style="justify-content:center">${say(w.en)}</div>`}`;
+  if (it.k === 'choose') b = `<div class="row"><h1 class="gr">${esc(w.en)}</h1>${say(w.en)}</div><div class="opts">${it.opts.map((o, i) => `<button class="opt ${!asked && o === w.uk ? 'y' : !asked && o === r.ans ? 'n' : ''}" ${dis} ${act('opt', { i })}>${esc(o)}</button>`).join('')}</div>`;
+  if (it.k === 'type') b = `<p class="big q">${esc(it.q)}</p>${it.gap ? `<p class="mut">${esc(w.uk)}</p>` : ''}<form class="stack" data-f="type"><input id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" lang="en" aria-label="Твоя відповідь" placeholder="твоя відповідь" value="${dv('ans')}" ${dis}>${asked ? '<button class="btn full">Перевірити</button>' : ''}</form>`;
+  if (it.k === 'build') b = `<p class="big q">${esc(w.exu || w.uk)}</p><div class="toks line">${r.built.map((t, i) => `<button class="tok" ${dis} ${act('unput', { i })}>${esc(it.toks[t])}</button>`).join('')}</div><div class="toks">${it.toks.map((t, i) => r.built.includes(i) ? '' : `<button class="tok" ${act('put', { i })}>${esc(t)}</button>`).join('')}</div>${asked ? `<button class="btn full" ${act('checkBuild')} ${r.built.length < it.toks.length ? 'disabled' : ''}>Перевірити</button>` : ''}`;
+  if (it.k === 'own') b = `<div><h1>${esc(w.en)}</h1><p class="mut">${esc(w.uk)}</p></div><p>Приклад: ${esc(w.ex || '')}</p><form class="stack" data-f="own"><textarea id="ans" lang="en" aria-label="Твоє речення" placeholder="Напиши речення про себе">${dv('ans')}</textarea><button class="btn full">Надіслати вчительці</button></form>`;
+  if (!asked && it.k !== 'cards') b += `<div class="fb ${r.st === 'bad' ? 'n' : ''}" role="status">${foku(s.foku, r.st === 'ok' ? [1, 9, 3][r.i % 3] : [6, 8][r.i % 2], 'pop')}<div><b>${r.st === 'ok' ? ['Так!', 'Чудово!', 'Саме так!'][r.i % 3] : 'Майже! Правильно так:'}</b>${r.st === 'bad' ? `<p>${esc(rightOf(it))}</p>` : ''}</div></div><button class="btn full" id="nextBtn" ${act('next')}>Далі</button>`;
+  return top + b;
+};
+V.result = s => {
+  const r = ui.run, own = r.k === 'own', all = r.ok === r.n, miss = S.log.filter(l => l.run === r.id && !l.ok);
+  return `<section class="patch hero" style="text-align:center"><div><h1>${own ? 'надіслано!' : all ? 'без жодної помилки!' : 'готово!'}</h1><p style="font-weight:600;margin-top:8px">${own ? 'Учителька перевірить і відпише тобі тут.' : `${r.ok} з ${r.n} з першого разу`}</p></div>${foku(s.foku, all || own ? 22 : 1, 'pop', 'justify-self:center;margin-right:0')}</section>
+  ${miss.length ? `<section class="plain"><h3>Повернемося до цих слів</h3>${miss.map(m => `<div class="word"><b class="gr">${esc(m.en)}</b><span>${esc(wordsOf(s).find(w => w.id === m.wid)?.uk || m.right)}</span></div>`).join('')}</section>` : ''}<button class="btn full" ${act('go', { page: 'home' })}>На головну</button>`;
+};
+
+/* ---------- вчителька ---------- */
+const stat = s => { const rs = runsOf(s), week = S.log.filter(l => l.sid === s.id && Date.now() - l.ts < 7 * DAY); return { last: rs[0], bad: week.filter(l => !l.ok).length, tasks: s.units.reduce((n, u) => n + unitFor(s, u).kinds.length, 0), done: s.units.reduce((n, u) => n + unitFor(s, u).kinds.filter(k => k === 'own' ? S.subs.some(x => x.sid === s.id && x.uid === u) : everDone(s, u, k)).length, 0) }; };
+const stuCard = (s, i) => { const t = stat(s), q = t.last ? dayNo(Date.now()) - dayNo(t.last.ts) : 99; return `<button class="patch stu" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)', 'var(--cocoa)'][i % 4]}" ${act('go', { page: 'tStu', s: s.id, tab: 'res' })}>${foku(s.foku, q > 4 ? 18 : q > 1 ? 16 : 1)}<span class="gr"><b class="big" style="font-size:25px">${esc(s.name)}</b><br><span class="sm">${s.seen ? 'заходи: ' + ago(s.seen) + ', ' : ''}${t.last ? 'вправи: ' + ago(t.last.ts) : 'вправ ще не було'}</span><span class="row wrap" style="gap:6px;margin-top:6px"><span class="chip">${t.done} з ${t.tasks} вправ</span>${t.bad ? `<span class="chip hot">${plural(t.bad, 'помилка', 'помилки', 'помилок')}</span>` : ''}</span></span>${ic('next')}</button>`; };
+const subCard = x => `<form class="plain stack" data-f="sub" data-id="${x.id}"><p class="mut sm">${esc(stu(x.sid).name)}, слово ${esc(x.word)}, ${ago(x.ts)}</p><p style="font-size:19px;font-weight:700">${esc(x.text)}</p><input id="note-${x.id}" aria-label="Коментар для учня" placeholder="Коментар для учня" value="${dv('note-' + x.id)}"><div class="row"><button class="btn s gr" value="ok">Зарахувати</button><button class="btn lt s gr" value="fix">Повернути</button></div></form>`;
+V.tHome = () => {
+  const subs = S.subs.filter(x => x.status === 'new'), act7 = S.students.filter(s => runsOf(s)[0] && dayNo(runsOf(s)[0].ts) === dayNo(Date.now())).length;
+  const top = {}; S.log.filter(l => !l.ok && Date.now() - l.ts < 7 * DAY).forEach(l => { (top[l.en] ||= []).push(l); });
+  const list = Object.entries(top).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
+  return `<div class="row sp"><div><h1>домашка</h1><p class="mut">Сьогодні займалися: ${act7} з ${S.students.length}</p></div>${foku('blue', 15, '', '--s:110px')}</div>
+  <div class="cols split"><section class="stack">${S.students.map(stuCard).join('') || `<div class="fb">${foku('blue', 3)}<div><b>Кабінет готовий</b><p>Почни із заготовок, а потім додай першого учня.</p></div></div>`}</section>
+  <div class="stack" style="gap:22px"><section class="stack"><h2>на перевірку</h2>${subs.map(subCard).join('') || '<p class="mut">Усе перевірено.</p>'}</section>
+  <section class="plain"><h3>Найчастіші помилки за тиждень</h3>${list.map(([w, l]) => `<div class="word"><b class="gr">${esc(w)}</b><span class="mut sm">${[...new Set(l.map(x => stu(x.sid)?.name))].map(esc).join(', ')}</span><span class="chip hot">${l.length}</span></div>`).join('') || '<p class="mut">Помилок не було.</p>'}</section></div></div>`;
+};
+V.tStu = () => {
+  const s = stu(ui.s), t = stat(s), res = ui.tab === 'res', acc = ui.tab === 'acc';
+  const top = head(`<h1>${esc(s.name)}</h1>`, { page: ui.from || 'tHome' }, `<button class="btn lt s" ${act('login', { s: s.id })}>Очима учня</button>`) + `<div class="seg"><button ${act('tab', { t: 'res' })} aria-pressed="${res}">результати</button><button ${act('tab', { t: 'mat' })} aria-pressed="${ui.tab === 'mat'}">матеріал</button>${live ? `<button ${act('tab', { t: 'acc' })} aria-pressed="${acc}">доступ</button>` : ''}</div>`;
+  if (acc) { const cd = s.code ? s.code.slice(0, 5) + '-' + s.code.slice(5) : '', link = location.origin + location.pathname; return top + `<section class="patch stack" style="--c:var(--beige)"><h2>код для входу</h2><p class="big" style="font-size:clamp(30px,9vw,44px);letter-spacing:.06em">${cd || 'створюю…'}</p><p>Надішли учневі посилання й код. Код замінює пароль, тож не викладай його у спільний чат.</p><p class="sm" style="overflow-wrap:anywhere">${esc(link)}</p><div class="row wrap"><button class="btn s" ${act('copy', { t: `${link}\nТвій код: ${cd}` })} ${cd ? '' : 'disabled'}>Скопіювати запрошення</button><button class="btn lt s" ${act('newCode')}>${ui.sure === 'code' ? 'Так, старий перестане діяти' : 'Новий код'}</button></div></section>
+    <section class="plain stack"><h3>Видалити учня</h3><p>Зникнуть також усі його результати й речення. Повернути їх не вийде.</p><button class="btn lt s" style="justify-self:start" ${act('delStu')}>${ui.sure === 'del' ? `Так, видалити: ${esc(s.name)}` : 'Видалити'}</button></section>`; }
+  if (res) return top + `<section class="patch nums" style="--c:var(--beige)"><p><b>${t.done} з ${t.tasks}</b>вправ зроблено</p><p><b>${t.bad}</b>помилок за тиждень</p><p><b>${hard(s).length}</b>складних слів</p><p><b>${streak(s)}</b>серія, днів</p></section>
+    <section class="stack"><h2>вправи</h2>${runsOf(s).map((r, i) => { const bad = S.log.filter(l => l.run === r.id && !l.ok); return `<details ${i === 0 ? 'open' : ''}><summary><svg class="i chev" viewBox="0 0 24 24"><path d="${P.next}"/></svg><span class="gr"><b>${r.kind === 'hard' ? 'складні слова' : KINDS[r.kind].name}</b><br><span class="mut sm">${esc(tpl(r.uid)?.title)}, ${ago(r.ts)}</span></span><span class="chip ${r.ok === r.total ? 'ok' : 'hot'}">${r.kind === 'own' ? 'речення' : r.ok + ' з ' + r.total}</span></summary><div>${bad.map(l => `<div class="err"><span class="mut sm">${esc(l.q)}</span><span><s>${esc(l.ans || 'порожньо')}</s></span><span class="r">${esc(l.right)}</span></div>`).join('') || `<p>${r.kind === 'own' ? 'Речення нижче.' : 'Усе правильно з першого разу.'}</p>`}</div></details>`; }).join('') || '<p class="mut">Вправ ще не було.</p>'}</section>
+    <section class="stack"><h2>речення</h2>${S.subs.filter(x => x.sid === s.id).reverse().map(x => x.status === 'new' ? subCard(x) : `<div class="plain"><div class="row sp"><b>${esc(x.text)}</b><span class="chip ${x.status === 'ok' ? 'ok' : 'hot'}">${x.status === 'ok' ? 'зараховано' : 'доопрацювати'}</span></div><p class="mut">${esc(x.note)}</p></div>`).join('') || '<p class="mut">Речень ще не було.</p>'}</section>`;
+  const free = S.templates.filter(x => !s.units.includes(x.id));
+  return top + `<section class="cols two">${s.units.map(id => { const u = unitFor(s, id), n = u.words.filter(w => w.mine).length + Object.values((s.ov[id] || { w: {} }).w).filter(x => x === 0).length; return `<div class="patch stack" style="--c:var(--rose)"><div><h2>${esc(u.title)}</h2><p>${plural(u.words.length, 'слово', 'слова', 'слів')}, ${plural(u.kinds.length, 'вправа', 'вправи', 'вправ')}</p></div>${n ? `<span class="chip mine" style="justify-self:start">${plural(n, 'зміна', 'зміни', 'змін')} лише в цього учня</span>` : ''}<div class="row"><button class="btn s gr" ${act('go', { page: 'edit', u: id, s: s.id })}>Редагувати</button><button class="btn lt s" ${act('unassign', { u: id })}>Прибрати</button></div></div>`; }).join('') || '<p class="mut">Ще нічого не додано.</p>'}</section>
+    ${free.length ? `<section class="stack"><h2>додати із заготовок</h2><div class="cols two">${free.map(x => `<div class="plain row"><div class="gr"><b>${esc(x.title)}</b><p class="mut sm">${esc(x.level)}, ${plural(x.words.length, 'слово', 'слова', 'слів')}</p></div><button class="btn s" ${act('assign', { u: x.id })}>Додати</button></div>`).join('')}</div></section>` : ''}`;
+};
+// Один редактор: з учнем міняє лише його версію, без учня міняє саму заготовку
+V.edit = () => {
+  const s = ui.s && stu(ui.s), t = tpl(ui.u), o = s && (s.ov[ui.u] || { w: {}, add: [] }), kinds = s ? unitFor(s, ui.u).kinds : null;
+  const rows = s ? t.words.map(w => ({ ...w, ...(o.w[w.id] || {}), off: o.w[w.id] === 0, mine: !!o.w[w.id] })).concat(o.add.map(w => ({ ...w, own: 1, mine: 1 }))) : t.words;
+  const form = w => `<form class="plain stack" data-f="word" data-id="${w.id || ''}"><div class="cols two" style="gap:12px"><label>Слово<input id="w-en" lang="en" required value="${dv('w-en', w.en)}"></label><label>Переклад<input id="w-uk" required value="${dv('w-uk', w.uk)}"></label><label>Приклад<input id="w-ex" lang="en" value="${dv('w-ex', w.ex)}"></label><label>Переклад прикладу<input id="w-exu" value="${dv('w-exu', w.exu)}"></label></div><p class="mut sm">Щоб працювала вправа «впиши слово», приклад має містити це слово.</p><div class="row"><button class="btn s">Зберегти</button><button type="button" class="btn lt s" ${act('editWord', { id: '' })}>Скасувати</button></div></form>`;
+  return head(`<h1>${esc(t.title)}</h1>`, s ? { page: 'tStu', s: s.id, tab: 'mat' } : { page: 'tMat' }) + `<section class="fb" style="background:${s ? 'var(--mauve)' : 'var(--beige)'}">${foku(s ? s.foku : 'blue', s ? 2 : 8)}<div><b>${s ? `Особиста версія: ${esc(s.name)}` : 'Це сама заготовка'}</b><p>${s ? 'Заготовка й інші учні не зміняться.' : 'Зміни побачать усі, хто має цей юніт. Особисті правки учнів збережуться.'}</p></div></section>
+  ${s ? `<section class="stack"><h3>Комбінація вправ</h3><div class="ck">${Object.keys(KINDS).map(k => `<button ${act('kind', { k })} aria-pressed="${kinds.includes(k)}">${KINDS[k].name}</button>`).join('')}</div></section>` : ''}
+  <section class="stack"><div class="row sp"><h3>Слова</h3><button class="btn s" ${act('editWord', { id: 'new' })}>${ic('plus')} Додати слово</button></div>${ui.word === 'new' ? form({}) : ''}
+  <div class="stack">${rows.map(w => ui.word === w.id ? form(w) : `<div class="plain row ${w.off ? 'off' : ''}"><div class="gr"><b>${esc(w.en)}</b> <span class="mut">${esc(w.uk)}</span> ${w.off ? '<span class="chip">приховано</span>' : w.own ? '<span class="chip mine">додано</span>' : w.mine ? '<span class="chip mine">змінено</span>' : ''}<p class="sm">${esc(w.ex || '')}</p></div>${s && !w.own && (w.off || w.mine) ? `<button class="ib" ${act('resetWord', { id: w.id })} aria-label="Повернути як у заготовці: ${esc(w.en)}">${ic('undo')}</button>` : ''}${w.off ? '' : `<button class="ib" ${act('editWord', { id: w.id })} aria-label="Редагувати ${esc(w.en)}">${ic('pen')}</button><button class="ib" ${act('dropWord', { id: w.id })} aria-label="Прибрати ${esc(w.en)}">${ic('x')}</button>`}</div>`).join('') || '<p class="mut">Додай перше слово.</p>'}</div></section>`;
+};
+V.tMat = () => `<div class="row sp"><h1>заготовки</h1>${foku('blue', 12, '', '--s:110px')}</div><section class="cols two">${S.templates.map((t, i) => { const who = S.students.filter(s => s.units.includes(t.id)); return `<button class="patch stack" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)', 'var(--cocoa)'][i % 4]}" ${act('go', { page: 'edit', u: t.id, s: '' })}><span><b class="big" style="font-size:28px">${esc(t.title)}</b><br>${esc(t.uk)}</span><span class="sm">${esc(t.level)}, ${plural(t.words.length, 'слово', 'слова', 'слів')}. ${who.length ? 'Мають: ' + who.map(s => esc(s.name)).join(', ') : 'Ще нікому не додано'}</span></button>`; }).join('')}</section>${live && !S.templates.length ? `<button class="btn s" style="justify-self:start" ${act('samples')}>Додати три приклади юнітів</button>` : ''}
+  <form class="plain stack" data-f="tpl"><h3>Нова заготовка</h3><div class="cols two" style="gap:12px"><label>Назва англійською<input id="t-en" required value="${dv('t-en')}"></label><label>Назва українською<input id="t-uk" value="${dv('t-uk')}"></label></div><button class="btn s" style="justify-self:start">Створити</button></form>`;
+V.tStus = () => `<h1>учні</h1><div class="cols split"><section class="stack">${S.students.map(stuCard).join('')}</section>
+  <form class="plain stack" data-f="stu"><h3>Новий учень</h3><label>Ім’я<input id="n-name" required value="${dv('n-name')}"></label><label>Слова дня<select id="n-group"><option value="teen" ${ui.draft['n-group'] === 'teen' ? 'selected' : ''}>підліткові</option><option value="adult" ${ui.draft['n-group'] === 'adult' ? 'selected' : ''}>дорослі</option></select></label><label>Рівень<input id="n-level" placeholder="A1" value="${dv('n-level')}"></label><button class="btn">Додати учня</button></form></div>`;
+
+/* ---------- показ ---------- */
+const NAV = {
+  s: [['home', 'сьогодні', 'home', 'var(--rose)'], ['words', 'слова', 'book', 'var(--beige)'], ['progress', 'прогрес', 'chart', 'var(--mauve)'], ['pick', 'Фоку', 'heart', 'var(--cocoa)']],
+  t: [['tHome', 'домашка', 'home', 'var(--rose)'], ['tStus', 'учні', 'people', 'var(--beige)'], ['tMat', 'заготовки', 'book', 'var(--mauve)'], ['gate', 'вийти', 'out', 'var(--cocoa)']]
+};
+const isT = p => /^t[A-Z]|^edit/.test(p);
+function render(top) {
+  const s = ui.me && stu(ui.me), t = isT(ui.page), bare = ['gate', 'run', 'result', 'wait', 'code', 'sign'].includes(ui.page) || (ui.page === 'pick' && !s.foku);
+  const c = COLORS[ui.page === 'pick' ? ui.color || s.foku || 'lilac' : s?.foku || 'lilac'];
+  document.documentElement.style.setProperty('--f', c[1]); document.documentElement.style.setProperty('--fl', c[2]);
+  const r = $('#root'); r.className = 'app' + (t ? ' wide' : '') + (bare ? ' nonav' : ''); r.innerHTML = V[ui.page](s);
+  $('#nav').innerHTML = bare ? '' : `<nav aria-label="Розділи">${NAV[t ? 't' : 's'].map(n => `<button class="tab" style="--c:${n[3]}" ${act('go', { page: n[0] })} ${ui.page === n[0] ? 'aria-current="page"' : ''}>${ic(n[2], 1)}<span>${n[1]}</span></button>`).join('')}</nav>${!t ? `<button class="ib" style="position:absolute;top:18px;right:max(18px,calc(50% - 282px));z-index:4;${ui.page === 'home' ? 'margin:16px' : 'display:none'}" ${act('go', { page: 'gate' })} aria-label="${ui.preview ? 'Назад у кабінет' : 'Вийти'}">${ic('out')}</button>` : ''}`;
+  if (top) scrollTo(0, 0);
+}
+const A = {
+  login: d => { if (live) { back = { S: JSON.stringify(S), s: d.s }; ui.preview = 1; toast('Перегляд: відповіді не збережуться'); } ui.me = d.s; ui.color = null; ui.page = stu(d.s).foku ? 'home' : 'pick'; },
+  retry: () => { ui.why = ''; boot(); },
+  copy: d => { navigator.clipboard?.writeText(d.t).then(() => toast('Скопійовано'), () => toast('Не вдалося скопіювати')); return 'no'; },
+  newCode: () => { if (ui.sure !== 'code') { ui.sure = 'code'; return 'keep'; } ui.sure = ''; const s = stu(ui.s); Sync.resetCode(s.id).then(c => { s.code = c; toast('Код оновлено'); render(); }, () => toast('Не вдалося, перевір інтернет')); return 'keep'; },
+  delStu: () => { if (ui.sure !== 'del') { ui.sure = 'del'; return 'keep'; } ui.sure = ''; const id = ui.s; S.students = S.students.filter(s => s.id !== id); for (const k of ['log', 'runs', 'subs']) S[k] = S[k].filter(x => x.sid !== id); ui.page = 'tStus'; toast('Учня видалено'); },
+  samples: () => { S.templates.push(...TEMPLATES.map(t => { const id = uid(); return { ...t, id, words: t.words.map(w => ({ ...w, id: uid() })) }; })); return 'keep'; },
+  go: d => { ui.why = ''; ui.sure = '';
+    if (live && d.page === 'gate') { if (ui.preview) { S = JSON.parse(back.S); ui = { page: 'tStu', s: back.s, tab: 'res', draft: {} }; return; }
+      if (Sync.waiting(S)) { toast('Ще не все збережено. Зачекай на інтернет'); Sync.push(() => S); return 'no'; }
+      if (ui.sure2 !== ui.page) { ui.sure2 = ui.page; toast('Натисни ще раз, щоб вийти'); return 'no'; }
+      Sync.leave().then(() => { S = null; ui = { page: 'code', draft: {} }; render(1); }); return 'no'; }
+    ui.sure2 = ''; if (d.page === 'tStu' && ['tHome', 'tStus'].includes(ui.page)) ui.from = ui.page; for (const k of ['s', 'u', 'tab']) if (k in d) ui[k] = d[k]; ui.page = d.page; ui.word = null; ui.color = null; ui.draft = {}; },
+  tab: d => { ui.tab = d.t; ui.sure = ''; }, color: d => { ui.color = d.c; return 'keep'; },
+  takeFoku: () => { const s = stu(ui.me); s.foku = ui.color || s.foku || 'lilac'; ui.page = 'home'; },
+  reset: () => { S = seed(); ui = { page: 'gate', draft: {} }; toast('Приклад скинуто'); },
+  say: d => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.t); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.speak(u); } catch {} return 'no'; },
+  saveWord: () => { const s = stu(ui.me), w = daily(s); s.saved.push({ id: 'd-' + w[0], en: w[0], uk: w[1], ex: w[2], daily: 1 }); toast('Слово у словнику'); return 'keep'; },
+  seen: d => { S.subs.find(x => x.id === d.id).seen = 1; return 'keep'; },
+  filter: d => { ui.filter = d.f; return 'keep'; },
+  run: d => { const s = stu(ui.me); startRun(s, d.u, d.k, unitFor(s, d.u).words); },
+  runHard: () => { const s = stu(ui.me), h = hard(s); if (h.length) startRun(s, h[0].uid, 'hard', h); },
+  quit: () => { ui.page = 'home'; }, flip: () => { ui.run.open = !ui.run.open; return 'keep'; },
+  card: (d, s) => { answer(s, d.ok === '1' ? ui.run.q[ui.run.i].w.en : 'ще не знаю', d.ok === '1'); A.next(d, s); },
+  opt: (d, s) => { const it = ui.run.q[ui.run.i], o = it.opts[d.i]; answer(s, o, o === it.w.uk); return 'keep'; },
+  put: d => { ui.run.built.push(+d.i); return 'keep'; }, unput: d => { ui.run.built.splice(+d.i, 1); return 'keep'; },
+  checkBuild: (d, s) => { const r = ui.run, it = r.q[r.i], a = r.built.map(i => it.toks[i]).join(' '); answer(s, a, norm(a) === norm(it.w.ex)); return 'keep'; },
+  next: (d, s) => { const r = ui.run; r.i++; r.st = 'ask'; r.open = false; r.built = []; ui.draft.ans = ''; if (r.i >= r.q.length) finish(s); },
+  assign: d => { stu(ui.s).units.push(d.u); toast('Додано, учень уже бачить цей юніт'); return 'keep'; },
+  unassign: d => { const s = stu(ui.s); s.units = s.units.filter(u => u !== d.u); toast('Прибрано. Результати й правки збережено'); return 'keep'; },
+  kind: d => { const s = stu(ui.s), o = ovOf(s, ui.u), k = unitFor(s, ui.u).kinds; if (k.includes(d.k) && k.length === 1) { toast('Залиш хоча б одну вправу'); return 'no'; } o.kinds = Object.keys(KINDS).filter(x => x === d.k ? !k.includes(x) : k.includes(x)); return 'keep'; },
+  editWord: d => { ui.word = d.id || null; for (const k of ['w-en', 'w-uk', 'w-ex', 'w-exu']) delete ui.draft[k]; return 'keep'; },
+  resetWord: d => { delete ovOf(stu(ui.s), ui.u).w[d.id]; return 'keep'; },
+  dropWord: d => { if (ui.s) { const o = ovOf(stu(ui.s), ui.u), n = o.add.length; o.add = o.add.filter(w => w.id !== d.id); if (n === o.add.length) o.w[d.id] = 0; } else { const t = tpl(ui.u); t.words = t.words.filter(w => w.id !== d.id); toast('Слово прибрано із заготовки'); } return 'keep'; }
+};
+const val = id => ($('#' + id)?.value || '').trim();
+const enter = async (fn, bad) => { ui.busy = 1; ui.why = ''; render(); try { const w = await fn(); ui.busy = 0; if (w) { ui.why = w; render(); } else await boot(); } catch (e) { ui.busy = 0; ui.why = bad(e); render(); } };
+const F = {
+  code: () => { const c = val('code'); ui.draft.code = c; enter(async () => await Sync.code(c) ? '' : 'Такого коду немає. Перевір літери.', e => e.status === 429 ? 'Забагато спроб. Зачекай трохи.' : 'Не вдалося увійти. Перевір інтернет.'); return 'no'; },
+  sign: (f, s, b) => { const m = val('email'), p = $('#pass').value, up = b?.value === 'up'; ui.draft.email = m; enter(async () => { if (!up) { await Sync.signIn(m, p); return ''; } return (await Sync.signUp(m, p)).session ? '' : 'Лист надіслано. Підтверди пошту й натисни «Увійти».'; }, e => /invalid.*cred/i.test(e.message) ? 'Пошта або пароль не підходять.' : /not confirmed/i.test(e.message) ? 'Спершу підтверди пошту в листі.' : /already/i.test(e.message) ? 'Такий акаунт уже є. Натисни «Увійти».' : 'Не вдалося: ' + e.message); return 'no'; },
+  type: (f, s) => { const it = ui.run.q[ui.run.i], a = val('ans'); if (!a) return 'no'; ui.draft.ans = a; answer(s, a, norm(a) === norm(it.w.en)); return 'keep'; },
+  own: (f, s) => { const r = ui.run, w = r.q[r.i].w, a = val('ans'); if (!a) return 'no'; S.subs.push({ id: uid(), sid: s.id, uid: r.uid, word: w.en, text: a, ts: Date.now(), status: 'new', note: '' }); r.ok++; A.next({}, s); },
+  sub: (f, s, b) => { const x = S.subs.find(x => x.id === f.dataset.id); x.note = val('note-' + x.id); x.status = b?.value || 'ok'; toast('Учень побачить відповідь на головній'); return 'keep'; },
+  word: f => {
+    const w = { en: val('w-en'), uk: val('w-uk'), ex: val('w-ex'), exu: val('w-exu') }, id = f.dataset.id; if (!w.en || !w.uk) return 'no';
+    if (ui.s) { const o = ovOf(stu(ui.s), ui.u), a = o.add.find(x => x.id === id); if (!id) o.add.push({ id: uid(), ...w }); else if (a) Object.assign(a, w); else o.w[id] = w; }
+    else { const t = tpl(ui.u); if (!id) t.words.push({ id: uid(), ...w }); else Object.assign(t.words.find(x => x.id === id), w); }
+    A.editWord({}); toast('Збережено'); return 'keep';
+  },
+  tpl: () => { const t = { id: uid(), title: val('t-en'), uk: val('t-uk'), level: 'A1', words: [] }; if (!t.title) return 'no'; S.templates.push(t); A.go({ page: 'edit', u: t.id, s: '' }); },
+  stu: () => { const s = { id: uid(), name: val('n-name'), group: val('n-group'), level: val('n-level') || 'A1', foku: null, units: [], saved: [], ov: {} }; if (!s.name) return 'no'; S.students.push(s); A.go({ page: 'tStu', s: s.id, tab: 'mat' }); ui.from = 'tStus'; toast('Учня додано. Обери матеріал'); }
+};
+const done = r => { save(); if (r !== 'no') { render(r !== 'keep'); if (ui.page === 'run') ($('#nextBtn') || (ui.run.st === 'ask' && $('input#ans')))?.focus?.({ preventScroll: true }); } };
+addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) done(A[b.dataset.a](b.dataset, ui.me && stu(ui.me))); });
+addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (F[f.dataset.f]) done(F[f.dataset.f](f, ui.me && stu(ui.me), e.submitter)); });
+addEventListener('input', e => { if (!e.target.id) return; ui.draft[e.target.id] = e.target.value; if (e.target.id === 'find') { const s = stu(ui.me); $('#list').innerHTML = wordList(s, wordsOf(s).concat(s.saved), norm(e.target.value), ui.filter || 'all'); } });
+
+// Живий режим: вхід, свіжі дані, повторне надсилання
+async function boot() {
+  const pg = ui.page, dr = ui.draft; if (pg !== 'sign' && pg !== 'code') { ui.page = 'wait'; render(); }
+  try {
+    const o = await Sync.open(); if (!o.role) { ui = { page: pg === 'sign' ? 'sign' : 'code', draft: dr, why: o.why || '' }; return render(1); }
+    S = o.S; ui = o.role === 'teacher' ? { page: 'tHome', draft: {} } : { page: S.students[0].foku ? 'home' : 'pick', me: S.students[0].id, draft: {} };
+    if (o.off) toast('Немає зв’язку. Показую збережене');
+  } catch (e) { ui.page = 'wait'; ui.why = 'Не вдалося під’єднатися. Перевір інтернет.'; }
+  render(1);
+}
+let fresh = 0;
+async function refresh() {
+  if (!S || ui.preview || Date.now() - fresh < 15000) return; fresh = Date.now();
+  try { const n = await Sync.refresh(() => S); if (!n || ui.preview) return; const calm = !Object.values(ui.draft).some(Boolean) && !ui.word && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !['run', 'pick', 'result'].includes(ui.page);
+    S = n; if (ui.s && !stu(ui.s) && ui.page === 'tStu') ui.page = 'tHome'; if (calm) render(); } catch (e) { if (e.gone) { await Sync.leave(); S = null; ui = { page: 'code', draft: {}, why: 'Код більше не діє. Попроси в учительки новий.' }; render(1); } }
+}
+if (live) { addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); addEventListener('online', refresh); setInterval(() => { if (!document.hidden) refresh(); }, 60000); }
+const start = d => { if (live) return boot(); S = load(); if (d && d.ui && V[d.ui.page]) ui = d.ui; try { render(); } catch { ui = { page: 'gate', draft: {} }; render(); } };
+window.claude?.hot?.snapshot?.(() => ({ ui }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}

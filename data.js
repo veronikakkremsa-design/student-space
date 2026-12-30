@@ -1,0 +1,118 @@
+// Зразковий контент прототипу. У справжній версії це лежатиме в базі, за входом.
+
+// Вправи, з яких складається комбінація для юніта
+const KINDS = {
+  cards:  { name: 'картки', task: 'Пригадай переклад', pose: 14 },
+  choose: { name: 'вибір', task: 'Обери переклад', pose: 6 },
+  type:   { name: 'впиши слово', task: 'Впиши слово, якого бракує', pose: 13 },
+  build:  { name: 'склади речення', task: 'Склади речення', pose: 7 },
+  own:    { name: 'своє речення', task: 'Напиши своє речення', pose: 15 }
+};
+
+// Заготовки: [слово, переклад, приклад, переклад прикладу]
+const T = (id, title, uk, level, rows) => ({
+  id, title, uk, level,
+  words: rows.map((r, i) => ({ id: id + '-' + i, en: r[0], uk: r[1], ex: r[2], exu: r[3] }))
+});
+const TEMPLATES = [
+  T('home', 'My home', 'Мій дім', 'A1', [
+    ['kitchen', 'кухня', 'We cook in the kitchen.', 'Ми готуємо на кухні.'],
+    ['bedroom', 'спальня', 'My bedroom is small.', 'Моя спальня маленька.'],
+    ['window', 'вікно', 'The window is open.', 'Вікно відчинене.'],
+    ['chair', 'стілець', 'There is a chair near the table.', 'Біля столу є стілець.'],
+    ['sofa', 'диван', 'The cat is on the sofa.', 'Кіт на дивані.'],
+    ['fridge', 'холодильник', 'The milk is in the fridge.', 'Молоко в холодильнику.'],
+    ['bathroom', 'ванна кімната', 'The bathroom is next to my room.', 'Ванна кімната поруч із моєю кімнатою.'],
+    ['garden', 'сад', 'They have a big garden.', 'У них великий сад.']
+  ]),
+  T('food', 'Food I like', 'Їжа, яку я люблю', 'A1', [
+    ['breakfast', 'сніданок', 'I have breakfast at eight.', 'Я снідаю о восьмій.'],
+    ['bread', 'хліб', 'We need some bread.', 'Нам потрібен хліб.'],
+    ['cheese', 'сир', 'She likes cheese.', 'Вона любить сир.'],
+    ['egg', 'яйце', 'He eats an egg every day.', 'Він щодня їсть яйце.'],
+    ['juice', 'сік', 'Can I have some juice?', 'Можна мені соку?'],
+    ['hungry', 'голодний', 'I am very hungry.', 'Я дуже голодний.'],
+    ['spoon', 'ложка', 'I need a clean spoon.', 'Мені потрібна чиста ложка.'],
+    ['delicious', 'дуже смачний', 'This soup is delicious.', 'Цей суп дуже смачний.']
+  ]),
+  T('day', 'My day', 'Мій день', 'A1+', [
+    ['wake up', 'прокидатися', 'I wake up at seven.', 'Я прокидаюся о сьомій.'],
+    ['get dressed', 'одягатися', 'They get dressed quickly.', 'Вони швидко одягаються.'],
+    ['usually', 'зазвичай', 'We usually walk to school.', 'Ми зазвичай ходимо до школи пішки.'],
+    ['homework', 'домашнє завдання', 'I do my homework after lunch.', 'Я роблю домашнє завдання після обіду.'],
+    ['early', 'рано', 'She goes to bed early.', 'Вона рано лягає спати.'],
+    ['late', 'запізно, пізно', 'You are late again.', 'Ти знову запізнюєшся.'],
+    ['take a shower', 'приймати душ', 'I take a shower in the evening.', 'Я приймаю душ увечері.'],
+    ['weekend', 'вихідні', 'What do you do at the weekend?', 'Що ти робиш на вихідних?']
+  ])
+];
+
+// Слово дня: [слово, що означає, приклад, коли казати]
+const DAILY = {
+  teen: [
+    ['no cap', 'без брехні, серйозно', 'That pizza was the best, no cap.', 'Коли хочеш підкреслити, що кажеш правду.'],
+    ['lowkey', 'трохи, потайки', 'I lowkey love this song.', 'Коли не хочеш казати щось занадто голосно.'],
+    ['glow up', 'класна зміна на краще', 'Your room had a real glow up!', 'Про людину, стиль або навіть кімнату.'],
+    ['slay', 'зробити щось на всі сто', 'You slayed that presentation!', 'Комплімент для друзів, не для офіційних листів.'],
+    ['sus', 'підозрілий', 'He is too quiet. That is sus.', 'Скорочення від suspicious.'],
+    ['vibe', 'атмосфера, настрій', 'This café has such a cozy vibe.', 'Про місце, музику чи людину.'],
+    ['the ick', 'раптова відраза', 'Loud chewing gives me the ick.', 'Коли щось різко перестає подобатися.'],
+    ['main character', 'головний герой життя', 'New coat, main character energy.', 'Коли почуваєшся, ніби ти в кіно.'],
+    ['bestie', 'найкращий друг, подруга', 'Good morning, bestie!', 'Тепле звертання до близьких друзів.'],
+    ['rizz', 'вміння зачаровувати', 'He has zero rizz, but he is funny.', 'Від слова charisma.']
+  ],
+  adult: [
+    ['hangry', 'злий, бо голодний', 'Sorry, I am just hangry.', 'Hungry + angry в одному слові.'],
+    ['red flag', 'тривожний знак', 'Being rude to waiters is a red flag.', 'Про стосунки, роботу, домовленості.'],
+    ['binge-watch', 'дивитися серіал запоєм', 'We binge-watched the whole season.', 'Коли «ще одна серія» триває до ранку.'],
+    ['ghost', 'зникнути без пояснень', 'He ghosted me after two dates.', 'Коли людина просто перестає відповідати.'],
+    ['on point', 'саме те, бездоганно', 'Your outfit is on point today.', 'Простий комплімент на щодень.'],
+    ['vibe', 'атмосфера, настрій', 'This café has such a cozy vibe.', 'Про місце, музику чи людину.'],
+    ['doomscrolling', 'гортання поганих новин', 'Stop doomscrolling and go to sleep.', 'Те, що ми робимо о другій ночі.'],
+    ['lowkey', 'трохи, потайки', 'I lowkey want to stay home.', 'Коли зізнаєшся в чомусь упівголоса.'],
+    ['FOMO', 'страх щось пропустити', 'I went to the party because of FOMO.', 'Fear of missing out.'],
+    ['self-care', 'турбота про себе', 'A quiet evening is my self-care.', 'Чай і плед теж рахуються.']
+  ]
+};
+
+const COLORS = {
+  blue: ['blue', '#4A8CFF', '#E6F1FF'], lilac: ['lilac', '#B7A5FF', '#EDE9FF'], pink: ['dusty pink', '#F4A8B7', '#FDE8EC'],
+  mint: ['mint', '#9BD9C2', '#E7F9F3'], cream: ['cream', '#E6D1BA', '#FBF6EE'], cocoa: ['cocoa', '#A98B78', '#EDE2D9'],
+  butter: ['butter', '#FFD77A', '#FFF4D9'], sage: ['sage', '#A8B69A', '#E8F0E4'], greyblue: ['blue grey', '#8FA8C6', '#E6EEF7'],
+  berry: ['berry', '#B97AA7', '#F4E6F1']
+};
+
+// Вигадані учні з історією, щоб було що дивитися в кабінеті
+function seed() {
+  const DAY = 864e5, now = Date.now(), log = [], runs = [];
+  const run = (sid, uid, kind, ago, wrong) => {
+    const u = TEMPLATES.find(t => t.id === uid), ts = now - ago * DAY - 36e5, id = 'r' + runs.length;
+    let ok = 0;
+    u.words.forEach((w, i) => {
+      const bad = wrong[i];
+      if (!bad) ok++;
+      log.push({ run: id, sid, uid, kind, wid: w.id, en: w.en, q: kind === 'choose' ? w.en : kind === 'type' ? w.ex.replace(w.en, '____') : kind === 'build' ? w.exu : w.uk,
+        ans: bad || (kind === 'choose' ? w.uk : kind === 'build' ? w.ex : w.en), right: kind === 'choose' ? w.uk : kind === 'build' ? w.ex : w.en, ok: !bad, ts: ts + i * 9000 });
+    });
+    runs.push({ id, sid, uid, kind, ts, ok, total: u.words.length });
+  };
+  run('marta', 'home', 'cards', 2, { 5: 'ще не знаю' });
+  run('marta', 'home', 'choose', 1, { 3: 'диван', 5: 'вікно' });
+  run('marta', 'home', 'type', 0, { 1: 'bedrom', 5: 'frige', 6: 'bathrom' });
+  run('danylo', 'day', 'choose', 3, { 5: 'рано' });
+  run('danylo', 'day', 'build', 3, { 2: 'We walk usually to school.', 4: 'She goes early to bed.', 7: 'What you do at the weekend?' });
+  run('sofia', 'food', 'cards', 6, { 7: 'ще не знаю' });
+  return {
+    v: 1, templates: JSON.parse(JSON.stringify(TEMPLATES)), log, runs,
+    students: [
+      { id: 'marta', name: 'Марта', group: 'teen', level: 'A1', foku: null, units: ['home'], saved: [],
+        ov: { home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: ['cards', 'choose', 'type', 'own'] } } },
+      { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: 'greyblue', units: ['day'], saved: [], ov: {} },
+      { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: 'sage', units: ['food'], saved: [], ov: {} }
+    ],
+    subs: [
+      { id: 's1', sid: 'marta', uid: 'home', word: 'sofa', text: 'My dog sleep on the sofa.', ts: now - 35e5, status: 'new', note: '' },
+      { id: 's2', sid: 'danylo', uid: 'day', word: 'early', text: 'I wake up early on Monday.', ts: now - 3 * DAY, status: 'ok', note: 'Супер, все правильно!' }
+    ]
+  };
+}
