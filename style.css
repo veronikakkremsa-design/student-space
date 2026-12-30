@@ -1,7 +1,12 @@
+/* Англійські заголовки: Alice. Українська й увесь дрібний текст: Montserrat. */
+@font-face{font-family:Mont;src:url(fonts/montserrat-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Mont;src:url(fonts/montserrat-cyrext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F}
+@font-face{font-family:Mont;src:url(fonts/montserrat-cyr.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:AliceLat;src:url(fonts/alice-latin.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0020-002F,U+003A-007E,U+00A0-024F,U+2010-2027}
 :root{color-scheme:light;--ink:#4a2a33;--soft:#7a5a5f;--plum:#7d4f5c;--plum2:#643c48;--milk:#f7f0ea;--card:#fffaf6;--rose:#e3c3c7;--beige:#ead9c6;--cocoa:#cdb3a2;--mauve:#d3c1d6;--line:#d9c3bd;--good:#5f7a56;--bad:#a8434f;--f:#b7a5ff;--fl:#ede9ff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--milk) url(img/linen.webp);color:var(--ink);font:17px/1.5 Nunito,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:Alice,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+body{margin:0;background:var(--milk) url(img/linen.webp);color:var(--ink);font:500 16px/1.5 Mont,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:AliceLat,Mont,Georgia,serif;font-weight:500;font-synthesis:none;line-height:1.12;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,9vw,46px)}h2{font-size:27px}h3{font-size:21px}
 p{margin:0}button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit;touch-action:manipulation}
@@ -30,16 +35,21 @@ svg.st{stroke-dasharray:3.4 3.1;stroke-width:2.5}
 .foku{display:block;width:var(--s,140px);aspect-ratio:1;background-size:600% 400%;flex:none;position:relative}
 .bob{animation:bob 3.4s ease-in-out infinite}.pop{animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-1.4deg)}}@keyframes pop{from{transform:scale(.75)}}
-.flower{position:absolute;right:4px;top:22px;width:118px;filter:drop-shadow(0 2px 3px #4a2a3333);pointer-events:none}
 
 /* bottom tabs, sewn from different scraps */
 nav{position:fixed;z-index:5;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:0 8px;pointer-events:none}
-.tab{pointer-events:auto;position:relative;flex:1;max-width:142px;height:76px;border-radius:20px 20px 0 0;background:var(--c) url(img/weave.png);display:grid;place-content:center;justify-items:center;gap:1px;font-weight:700;font-size:14px;transform:translateY(10px);transition:transform .2s;box-shadow:0 -1px 6px #4a2a3326}
+.tab{pointer-events:auto;position:relative;flex:1;max-width:142px;height:76px;border-radius:20px 20px 0 0;background:var(--c) url(img/weave.png);display:grid;place-content:center;justify-items:center;gap:1px;font-weight:700;font-size:13px;letter-spacing:-.01em;transform:translateY(10px);transition:transform .2s;box-shadow:0 -1px 6px #4a2a3326}
 .tab::after{border-radius:15px 15px 0 0;border-bottom:0;bottom:0}.tab[aria-current]{transform:none}.tab:not([aria-current]) span{opacity:.8}
 .tab{padding-bottom:8px}
 
 /* student */
 .hero{background-color:color-mix(in srgb,var(--f) 52%,#fffaf6);padding:26px 24px 0;overflow:hidden;min-height:300px;display:grid;align-content:space-between}
+/* сцена з Фоку у хмарах */
+.sky{position:absolute;right:0;bottom:0;width:min(82%,390px);aspect-ratio:604/384;background:url(img/sky-front.webp) 0 0/100% 100%;pointer-events:none}
+@keyframes sky{50%{transform:translateY(5px)}}
+.sky i{animation:sky 3.6s ease-in-out infinite;position:absolute;inset:0;z-index:-1;background-size:100% 100%}
+.skyhero{isolation:isolate;padding-bottom:0;min-height:clamp(330px,88vw,372px);align-content:start;background-image:linear-gradient(color-mix(in srgb,var(--f) 40%,#fffaf6c0),color-mix(in srgb,var(--f) 34%,#fffaf6c0)),url(img/weave.png)}
+.skyhero>div:first-child{padding-right:44px}
 .hero .foku{--s:clamp(190px,52vw,236px);justify-self:end;margin:-14px -6px -4px 0}
 .hero .say{max-width:19ch;font-weight:600;margin-top:8px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}
@@ -71,7 +81,7 @@ textarea{min-height:92px;resize:vertical}label{display:grid;gap:5px;font-weight:
 .cols{display:grid;gap:18px}.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 @media(min-width:860px){.split{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
 .stu{width:100%;display:flex;gap:14px;align-items:center;padding:14px 20px 14px 14px}.stu .foku{--s:78px}
-.nums{display:flex;flex-wrap:wrap;gap:6px 26px}.nums b{display:block;font:400 34px/1 Alice,Georgia,serif}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:14px 16px;font-size:15px}.nums b{display:block;font:700 30px/1.1 Mont,sans-serif}
 .seg{display:flex;gap:6px}.seg button{flex:1;text-align:center;min-height:46px;padding:8px 10px;border-radius:14px;font-weight:700;background:#4a2a3310}.seg [aria-pressed=true]{background:var(--plum);color:#fff}
 details{background:var(--card);border-radius:18px;box-shadow:0 1px 4px #4a2a331f}summary{list-style:none;cursor:pointer;padding:15px 18px;display:flex;gap:12px;align-items:center}summary::-webkit-details-marker{display:none}details>div{padding:0 18px 14px}
 details[open] .chev{transform:rotate(90deg)}

@@ -61,12 +61,12 @@ const HELLO = [
 const V = {};
 const field = (id, l, t, x = '') => `<label>${l}<input id="${id}" type="${t}" required ${x} ${t === 'password' ? '' : `value="${dv(id)}"`}></label>`;
 V.wait = () => `<div style="min-height:80dvh;display:grid;place-content:center;justify-items:center;gap:10px">${foku('lilac', 12, 'bob', '--s:190px')}<p class="mut">${ui.why ? esc(ui.why) : 'Відкриваю твій простір'}</p>${ui.why ? `<button class="btn s" ${act('retry')}>Спробувати ще раз</button>` : ''}</div>`;
-V.code = () => `<img class="flower" src="img/flower.svg" alt=""><div style="padding-top:36px"><h1>your little<br>English world</h1></div>
+V.code = () => `<div style="padding-top:36px"><h1>your little<br>English world</h1></div>
   <div style="display:grid;justify-items:center">${foku('lilac', 3, 'bob', '--s:220px')}</div>
   <form class="patch stack" style="--c:var(--rose)" data-f="code"><h2>привіт! який твій код?</h2><input id="code" required aria-label="Код учня" placeholder="ABCDE-FGHJK" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-size:22px;letter-spacing:.08em;text-align:center" value="${dv('code')}">${ui.why ? `<p role="alert"><b>${esc(ui.why)}</b></p>` : ''}<button class="btn full" ${ui.busy ? 'disabled' : ''}>Увійти</button><p class="sm">Код дає вчителька. Вводити його треба лише раз на кожному пристрої.</p></form>
   <button class="btn lt s" style="justify-self:center" ${act('go', { page: 'sign' })}>Я вчителька</button>`;
 V.sign = () => head('<h1>кабінет</h1>', { page: 'code' }) + `<form class="patch stack" style="--c:var(--beige)" data-f="sign">${field('email', 'Пошта', 'email', 'autocomplete="username"')}${field('pass', 'Пароль', 'password', 'minlength="8" autocomplete="current-password"')}${ui.why ? `<p role="alert"><b>${esc(ui.why)}</b></p>` : ''}<button class="btn full" value="in" ${ui.busy ? 'disabled' : ''}>Увійти</button><button class="btn lt full" value="up" ${ui.busy ? 'disabled' : ''}>Створити кабінет</button><p class="sm">Кабінет один: його отримує перший акаунт.</p></form>`;
-V.gate = () => `<img class="flower" src="img/flower.svg" alt="">
+V.gate = () => `
   <div style="padding-top:36px"><h1>your little<br>English world</h1><p class="mut" style="margin-top:10px;max-width:26ch">Обери, чиїми очима подивитися. Усі учні тут вигадані.</p></div>
   <div class="gate">${S.students.map((s, i) => `<button class="patch" style="--c:${['var(--rose)', 'var(--beige)', 'var(--mauve)'][i % 3]}" ${act('login', { s: s.id })}>${foku(s.foku, s.foku ? [3, 5, 12][i % 3] : 0)}<span><b class="big" style="font-size:27px">${esc(s.name)}</b><br><span class="sm">${s.foku ? 'учень, ' + esc(s.level) : 'перший вхід, ще без Фоку'}</span></span></button>`).join('')}</div>
   <button class="btn full" ${act('go', { page: 'tHome' })}>Я вчителька ${ic('next')}</button>
@@ -74,7 +74,7 @@ V.gate = () => `<img class="flower" src="img/flower.svg" alt="">
 
 V.pick = s => {
   const c = ui.color || s.foku || 'lilac';
-  return `<img class="flower" src="img/flower.svg" alt="">${s.foku ? head('', { page: 'home' }) : '<div style="height:20px"></div>'}
+  return `${s.foku ? head('', { page: 'home' }) : '<div style="height:20px"></div>'}
   <div><h1>choose<br>your Foku</h1><p class="mut" style="margin-top:8px">Обери, хто вчитиметься з тобою.<br>Колір можна змінити пізніше.</p></div>
   <div style="display:grid;justify-items:center">${foku(c, 1, 'bob', '--s:236px')}<b class="big" style="font-size:25px">${COLORS[c][0]}</b></div>
   <div class="pick">${Object.keys(COLORS).map(k => `<button ${act('color', { c: k })} aria-pressed="${k === c}" aria-label="${COLORS[k][0]}">${foku(k, 0)}</button>`).join('')}</div>
@@ -86,7 +86,7 @@ V.home = s => {
   const days = new Set(runsOf(s).map(r => dayNo(r.ts))), uId = s.units.at(-1), u = uId && unitFor(s, uId), hd = hard(s);
   const next = u && u.kinds.find(k => !doneToday(s, uId, k)), notes = S.subs.filter(x => x.sid === s.id && x.status !== 'new' && !x.seen);
   const saved = s.saved.some(x => x.en === w[0]);
-  return `<section class="patch hero"><div><h1>${h[0]}, ${esc(s.name)}!</h1><p class="say">${h[1]}</p></div>${foku(s.foku, h[2], 'bob')}</section>
+  return `<section class="patch hero skyhero"><div><h1>${h[0]}, ${esc(s.name)}!</h1><p class="say">${h[1]}</p></div><div class="sky" aria-hidden="true"><i style="background-image:url(img/sky-${COLORS[s.foku] ? s.foku : 'lilac'}.webp)"></i></div></section>
   <section><div class="row sp" style="margin-bottom:8px"><h3>${n ? plural(n, 'день', 'дні', 'днів') + ' поспіль' : 'Почнімо нову серію'}</h3></div>
     <div class="week">${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map((d, i) => { const on = days.has(today - dow + i); return `<div class="${on ? 'on' : ''} ${i === dow ? 'now' : ''}">${d}<b>${on ? ic('ok') : new Date(Date.now() + (i - dow) * DAY).getDate()}</b></div>`; }).join('')}</div></section>
   ${notes.map(x => `<section class="fb" style="background:var(--mauve)">${foku(s.foku, 4)}<div class="gr"><b>Відповідь учительки</b><p>«${esc(x.text)}»</p><p>${esc(x.note || (x.status === 'ok' ? 'Зараховано!' : 'Спробуй переписати це речення.'))}</p><button class="btn s" style="margin-top:8px" ${act('seen', { id: x.id })}>Зрозуміло</button></div></section>`).join('')}
