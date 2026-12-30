@@ -45,28 +45,30 @@ nav{position:fixed;z-index:5;bottom:0;left:0;right:0;display:flex;justify-conten
 /* student */
 .hero{background-color:color-mix(in srgb,var(--f) 52%,#fffaf6);padding:26px 24px 0;overflow:hidden;min-height:300px;display:grid;align-content:space-between}
 /* Бобік із трояндою: видно по пояс, решта ховається за краєм картки */
-.rose{background:0 0/100% auto no-repeat;aspect-ratio:712/900;width:min(72%,276px);justify-self:center;pointer-events:none}
+.rose,.dressed{display:block;background:0 0/100% auto no-repeat;pointer-events:none;flex:none}
+.rose{aspect-ratio:620/800;width:min(66%,250px);justify-self:center}
+.dressed{aspect-ratio:880/1194;width:100%}.dressed.bust{width:104px;aspect-ratio:1;background-size:100% auto}
 .rosehero{min-height:0;gap:0;background-image:linear-gradient(color-mix(in srgb,var(--f) 40%,#fffaf6c0),color-mix(in srgb,var(--f) 40%,#fffaf6c0)),url(img/weave.png)}
 .rosehero>div:first-child{padding-right:44px;position:relative;z-index:1}
-.rosehero .rose{justify-self:end;margin:-66px -8px 0 0}
+.rosehero .rose{justify-self:end;margin:-34px 4px 0 0}.rosehero .wave{justify-self:end;width:min(76%,290px);aspect-ratio:880/960;margin:-26px -14px 0 0}
 
 /* гардероб */
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:22px;background:#e9ddd3;font-weight:700}.pill svg{width:21px;height:21px}
 .btn.dark{background:var(--dark)}.btn.dark:hover{background:#2c1d1d}
 .closet{display:grid;gap:26px}.stage{display:grid;gap:12px;align-content:start}
-.show{position:relative;display:grid;justify-items:center;background:radial-gradient(50% 13px at 50% calc(100% - 7px),#4a2a3338,#4a2a3300);padding-bottom:6px}.show .bobik{margin-top:-22px}
+.show{position:relative;display:grid;justify-items:center;background:radial-gradient(50% 13px at 50% calc(100% - 7px),#4a2a3338,#4a2a3300);padding-bottom:6px}
 .tools{position:absolute;left:0;bottom:26px;display:grid;gap:7px}.tools button{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:#e9ddd3}.tools button:hover{background:#dfd0c4}
 .cap{display:flex;align-items:center;justify-content:center;gap:14px;min-height:34px}.cap b{font:400 26px/1.1 AliceLat,Mont,serif}.cap i{width:1.5px;height:22px;background:#c9b3a8}
 .wtabs{display:flex;gap:6px}
 .wtabs button{flex:1 1 auto;display:grid;justify-items:center;gap:3px;padding:10px 4px 9px;border-radius:17px;background:#e9ddd3;font:400 clamp(13px,3.7vw,17px) AliceLat,Mont,serif}.wtabs [aria-pressed=true]{background:var(--dark);color:#fffaf6}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tile{position:relative;display:grid;place-items:center;aspect-ratio:1/.97;padding:10px;border-radius:18px;background:#e9ddd3}
-.tile img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 3px #4a2a3326)}.tile img.photo{border-radius:10px}
+.tile img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 3px #4a2a3326)}.tile img.on{position:absolute;inset:auto 0 0;height:82%;object-fit:cover;object-position:top;border-radius:0 0 18px 18px;filter:none}
 .tile[aria-pressed=true],.sets [aria-pressed=true]{background:#fffaf6;box-shadow:inset 0 0 0 2px var(--dark)}.tile.lock img{opacity:.5}
 .tile em,.sets em{position:absolute;top:6px;right:6px;min-width:25px;height:25px;border-radius:13px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;gap:2px}.tile em svg,.sets em svg{width:14px;height:14px}
 .tile em.need{background:#fffaf6;color:var(--ink);font:700 13px Mont,sans-serif;padding:0 7px}
 .pager{display:flex;align-items:center;justify-content:space-between}.pager button{width:46px;height:44px;display:grid;place-items:center}.pager button:disabled{opacity:.25}.pager span{display:flex;gap:9px}.pager u{width:10px;height:10px;border-radius:9px;background:#cdbcb2}.pager u.on{background:var(--dark)}
-.sets{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.sets button{position:relative;width:calc((100% - 18px)/3);display:grid;justify-items:center;gap:4px;border-radius:20px;background:#e9ddd3;padding:10px 4px 11px;font:400 clamp(15px,4.2vw,20px) AliceLat,Mont,serif}.sets .bobik{margin-top:0;max-width:170px}
+.sets{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.sets button{position:relative;width:calc((100% - 18px)/3);display:grid;justify-items:center;gap:4px;border-radius:20px;background:#e9ddd3;padding:10px 4px 11px;font:400 clamp(15px,4.2vw,20px) AliceLat,Mont,serif}.sets .dressed{width:84%;max-width:170px}
 @media(min-width:860px){.closet{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:40px;align-items:start}.closet .stack{align-content:start}.sets button{width:calc((100% - 27px)/4)}}
 .hero .bobik{--s:clamp(190px,52vw,236px);justify-self:end;margin:-14px -6px -4px 0}
 .hero .say{max-width:19ch;font-weight:600;margin-top:8px}

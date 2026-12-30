@@ -77,20 +77,20 @@ const DAILY = {
 
 // Гардероб Бобіка. need: скільки сердечок треба назбирати, щоб річ відкрилася (сердечка не витрачаються).
 // Порядок речей не міняти й нові додавати в кінець: вибір учня зберігається як номери речей.
-const SLOTS = ['hat', 'neck', 'eyes', 'bag', 'extra'];
+const SLOTS = ['hat', 'neck', 'eyes', 'bag', 'extra', 'top'];
 const WEAR = {
   hat: [['beanie', 'beanie', 'шапка', 0], ['cream', 'cream beanie', 'кремова шапка', 20], ['cap', 'cap', 'кепка', 0], ['ushanka', 'trapper hat', 'шапка-вушанка', 120], ['beret', 'beret', 'берет', 60],
-    ['bucket', 'bucket hat', 'панама', 80], ['cat', 'cat beanie', 'шапка з вушками', 150], ['phones', 'headphones', 'навушники', 100], ['goggles', 'goggles', 'льотні окуляри', 200], ['party', 'party hat', 'святковий ковпак', 50]],
+    ['bucket', 'bucket hat', 'панама', 80], ['cat', 'cat beanie', 'шапка з вушками', 150], ['phones', 'headphones', 'навушники', 100], ['goggles', 'aviator hat', 'льотний шолом', 200], ['party', 'party hat', 'святковий ковпак', 50]],
   neck: [['scarf', 'scarf', 'шарф', 0], ['music', 'headphones', 'навушники на шиї', 90]],
   eyes: [['shades', 'sunglasses', 'сонцезахисні окуляри', 40]],
-  bag: [['bag', 'crossbody bag', 'сумка через плече', 0], ['tote', 'tote bag', 'сумка-шопер', 40], ['backpack', 'backpack', 'рюкзак', 70], ['shoulder', 'shoulder bag', 'сумка на плече', 90],
-    ['fluffy', 'fluffy bag', 'пухнаста сумка', 110], ['satchel', 'satchel', 'портфель', 130], ['heart', 'heart bag', 'сумка-серце', 160], ['camera', 'camera', 'фотоапарат', 220]],
-  extra: [['rose', 'rose', 'троянда', 30]]
+  bag: [['bag', 'crossbody bag', 'сумка через плече', 0], ['tote', 'tote bag', 'сумка-шопер', 40], ['shoulder', 'shoulder bag', 'сумка на плече', 90]],
+  extra: [['rose', 'rose', 'троянда', 30]],
+  top: [['hoodie', 'hoodie', 'худі', 70], ['jacket', 'jacket', 'куртка', 140]]
 };
-const EARS_OUT = ['phones', 'party']; // з ними вушка видно, решта шапок їх ховає
-const TABS = [['hats', ['hat'], 'hat'], ['tops', [], 'top'], ['accessories', ['neck', 'eyes'], 'specs'], ['bags', ['bag'], 'bag'], ['extras', ['extra'], 'spark']];
+const KNIT = ['knit', 'turtleneck', 'гольф', 0]; // вдягнений, коли верх не обрано
+const TABS = [['hats', ['hat'], 'hat'], ['tops', ['top'], 'top'], ['accessories', ['neck', 'eyes'], 'specs'], ['bags', ['bag'], 'bag'], ['extras', ['extra'], 'spark']];
 // Готові образи: номери речей у порядку SLOTS, 0 означає «без речі»
-const SETS = [['winter walk', '1.1.0.1.0'], ['off duty', '3.0.1.0.0'], ['music day', '0.2.0.0.0'], ['party time', '10.0.0.0.1'], ['snow day', '4.1.0.0.0'], ['artist', '5.0.0.0.1'], ['just Bobik', '0.0.0.0.0']];
+const SETS = [['winter walk', '1.1.0.2.0.0'], ['off duty', '3.0.1.0.0.2'], ['music day', '0.2.0.0.0.1'], ['party time', '10.0.0.0.1.0'], ['snow day', '4.1.0.0.0.2'], ['artist', '5.0.0.0.1.0'], ['just Bobik', '0.0.0.0.0.0']];
 const HEART = 10; // сердечок за правильну відповідь
 
 // Вигадані учні з історією, щоб було що дивитися в кабінеті
@@ -118,8 +118,8 @@ function seed() {
     students: [
       { id: 'marta', name: 'Марта', group: 'teen', level: 'A1', foku: null, units: ['home'], saved: [],
         ov: { home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: ['cards', 'choose', 'type', 'own'] } } },
-      { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: '3.0.0.1.0', units: ['day'], saved: [], ov: {} },
-      { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: '0.1.0.0.0', units: ['food'], saved: [], ov: {} }
+      { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: '3.0.0.1.0.1', units: ['day'], saved: [], ov: {} },
+      { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: '0.1.0.0.0.0', units: ['food'], saved: [], ov: {} }
     ],
     subs: [
       { id: 's1', sid: 'marta', uid: 'home', word: 'sofa', text: 'My dog sleep on the sofa.', ts: now - 35e5, status: 'new', note: '' },
