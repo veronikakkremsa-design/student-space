@@ -215,9 +215,17 @@ function startRun(s, u, k, words) {
   openRun(u, k, list.map((w, i) => makeItem(s, w.uid || u, w, ks[i % ks.length], pool)));
 }
 const rightOf = it => it.k === 'quiz' ? it.a : it.k === 'choose' ? it.w.uk : it.k === 'build' ? it.w.ex : it.w.en;
+// Сердечка злітають від місця дотику; шар поза екраном, тому перемальовування їх не обриває
+let tapAt = null; addEventListener('pointerdown', e => { tapAt = [e.clientX, e.clientY, Date.now()]; }, true);
+function fly() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const [x, y] = tapAt && Date.now() - tapAt[2] < 1500 ? tapAt : [innerWidth / 2, innerHeight * .55], d = document.createElement('div'); d.className = 'fly'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = [...Array(7)].map((_, i) => `<svg viewBox="0 0 24 24" style="left:${x}px;top:${y}px;--x:${(i - 3) * 24 + Math.random() * 16 - 8}px;--y:${-110 - Math.random() * 90}px;--r:${Math.random() * 50 - 25}deg;--z:${.7 + Math.random() * .7};animation-delay:${i % 3 * 60}ms"><path d="${P.heart}"/></svg>`).join('');
+  document.body.append(d); setTimeout(() => d.remove(), 1500);
+}
 function answer(s, ans, ok) {
   const r = ui.run, it = r.q[r.i], w = it.w;
-  r.st = ok ? 'ok' : 'bad'; r.ans = ans;
+  r.st = ok ? 'ok' : 'bad'; r.ans = ans; if (ok) fly();
   if (it.again) return;
   if (ok) r.ok++; else r.q.push({ ...it, again: 1, toks: it.toks && shuffle(it.toks), opts: it.opts && shuffle(it.opts) });
   S.log.push({ id: uid(), run: r.id, sid: s.id, uid: it.uid, kind: it.kind || it.k, wid: w.id, en: w.en, q: it.k === 'choose' || it.k === 'quiz' ? w.en : it.k === 'type' ? it.q : it.k === 'build' ? w.exu || w.uk : w.uk, ans, right: rightOf(it), ok, ts: Date.now() });
@@ -230,14 +238,14 @@ V.run = s => {
   const task = it.k === 'type' && !it.gap ? 'write it in English' : kindOf(it.uid, it.kind || it.k).et, n = Math.min(r.i + 1, r.q.length);
   const top = `<div class="row"><button class="ib" ${act('quit')} aria-label="Close">${ic('x')}</button><p class="cap0 gr">question ${n} of ${r.q.length}</p><span class="mut">✦ ${r.ok}/${r.n}</span></div><div class="bar"><i style="width:${r.i / r.q.length * 100}%"></i></div><h3>${esc(task)}${it.again ? ' · one more try' : ''}</h3>`, AB = i => `<em>${'ABCD'[i]}.</em>`;
   let b = '';
-  if (it.k === 'cards') b = `<button class="patch flip" ${act('flip')}>${r.open ? `<span class="big">${esc(w.uk)}</span><span>${esc(w.ex || '')}</span>` : `<span class="big">${esc(w.en)}</span><span class="mut">tap to check</span>`}</button>
+  if (it.k === 'cards') b = `<button class="flip ${r.open ? 'open' : r.fl ? 'shut' : ''}" ${act('flip')} aria-label="${esc(r.open ? w.uk : w.en)}, tap to flip"><span class="in3"><span class="patch side"><span class="big">${esc(w.en)}</span><span class="mut">tap to check</span></span><span class="patch side rev"><span class="big">${esc(w.uk)}</span><span>${esc(w.ex || '')}</span></span></span></button>
     ${r.open ? `<div class="row"><button class="btn lt gr" ${act('card', { ok: 0 })}>not yet</button><button class="btn gr" ${act('card', { ok: 1 })}>I know it</button></div>` : `<div class="row" style="justify-content:center">${say(w.en)}</div>`}`;
   if (it.k === 'choose') b = `<div class="patch qb row"><p class="big q gr">${esc(w.en)}</p>${say(w.en)}</div><div class="opts">${it.opts.map((o, i) => `<button class="opt ${!asked && o === w.uk ? 'y' : !asked && o === r.ans ? 'n' : ''}" ${dis} ${act('opt', { i })}>${AB(i)}<span class="gr">${esc(o)}</span>${!asked && o === rightOf(it) ? ic('good') : ''}</button>`).join('')}</div>`;
   if (it.k === 'quiz') b = `<div class="patch qb"><p class="big q">${esc(asked ? it.q : it.q.replace('____', it.a))}</p></div><div class="opts">${it.opts.map((o, i) => `<button class="opt ${!asked && o === it.a ? 'y' : !asked && o === r.ans ? 'n' : ''}" ${dis} ${act('opt', { i })}>${AB(i)}<span class="gr">${esc(o)}</span>${!asked && o === rightOf(it) ? ic('good') : ''}</button>`).join('')}</div>`;
   if (it.k === 'type') b = `<div class="patch qb"><p class="big q">${esc(it.q)}</p>${it.gap ? `<p class="mut">${esc(w.uk)}</p>` : ''}</div><form class="stack" data-f="type"><input id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" lang="en" aria-label="Your answer" placeholder="your answer" value="${dv('ans')}" ${dis}>${asked ? '<button class="btn full">check answer</button>' : ''}</form>`;
   if (it.k === 'build') b = `<p class="mut" style="font-size:18px">${esc(w.exu || w.uk)}</p><div class="toks line">${r.built.map((t, i) => `<button class="tok" ${dis} ${act('unput', { i })}>${esc(it.toks[t])}</button>`).join('')}</div><p class="mut sm">Tap the words in the correct order.</p><div class="toks out">${it.toks.map((t, i) => r.built.includes(i) ? '' : `<button class="tok" ${act('put', { i })}>${esc(t)}</button>`).join('')}</div>${asked ? `<button class="btn full" ${act('checkBuild')} ${r.built.length < it.toks.length ? 'disabled' : ''}>check answer</button>` : ''}`;
   if (it.k === 'own') b = `<div class="patch qb"><p class="big q">${esc(w.en)}</p><p class="mut">${esc(w.uk)}</p><p><i>“${esc(w.ex || '')}”</i></p></div><form class="stack" data-f="own"><textarea id="ans" lang="en" aria-label="Your sentence" placeholder="write a sentence about you...">${dv('ans')}</textarea><button class="btn full">send to my teacher</button></form>`;
-  if (!asked && it.k !== 'cards') b += `<div class="fb ${r.st === 'bad' ? 'n' : ''}" role="status">${bobik(r.st === 'ok' ? ['smile', 'wow', 'laugh'][r.i % 3] : ['ask', 'oops'][r.i % 2], 'pop')}<div><b>${r.st === 'ok' ? ['yes!', 'lovely!', 'exactly!'][r.i % 3] : 'almost! it is:'}</b>${r.st === 'bad' ? `<p>${esc(rightOf(it))}</p>` : ''}</div></div><button class="btn full" id="nextBtn" ${act('next')}>next →</button>`;
+  if (!asked && it.k !== 'cards') b += `<div class="fb ${r.st === 'bad' ? 'n' : ''}" role="status">${bobik(r.st === 'ok' ? ['smile', 'wow', 'laugh'][r.i % 3] : ['ask', 'oops'][r.i % 2], r.st === 'ok' ? 'jump' : 'nope')}<div><b>${r.st === 'ok' ? ['yes!', 'lovely!', 'exactly!'][r.i % 3] : 'almost! it is:'}</b>${r.st === 'bad' ? `<p>${esc(rightOf(it))}</p>` : ''}</div></div><button class="btn full" id="nextBtn" ${act('next')}>next →</button>`;
   return top + b;
 };
 V.result = s => {
@@ -332,7 +340,7 @@ const NAV = {
 const isT = p => /^t[A-Z]|^edit|^les|^show/.test(p);
 function render(top) {
   const s = ui.me && stu(ui.me), t = isT(ui.page), bare = ['show', 'gate', 'run', 'result', 'wait', 'code', 'sign'].includes(ui.page) || (ui.page === 'pick' && !s.foku);
-  const r = $('#root'); r.className = ui.page === 'show' ? 'showing' : 'app' + (ui.page === 'tStu' ? ' mid' : t || ui.page === 'pick' ? ' wide' : '') + (bare ? ' nonav' : ''); r.innerHTML = V[ui.page](s);
+  const r = $('#root'); r.className = ui.page === 'show' ? 'showing' : 'app' + (ui.page === 'tStu' ? ' mid' : t || ui.page === 'pick' ? ' wide' : '') + (bare ? ' nonav' : '') + (top ? ' enter' : ''); r.innerHTML = V[ui.page](s);
   penSync();
   $('#nav').innerHTML = bare ? '' : `<nav aria-label="Розділи">${NAV[t ? 't' : 's'].map(n => `<button class="tab" style="--c:${n[3]}" ${act('go', { page: n[0] })} ${ui.page === n[0] || ({ unit: 'learn', wod: 'home', pick: 'space', tStu: 'tStus', edit: 'tMat', les: 'tMat' })[ui.page] === n[0] ? 'aria-current="page"' : ''}>${ic(n[2])}<span>${n[1]}</span></button>`).join('')}</nav>${!t && ui.preview && ui.page !== 'home' ? `<button class="prev" ${act('go', { page: 'gate' })}>${ic('back')} назад у кабінет</button>` : ''}`;
   if (top) scrollTo(0, 0);
@@ -372,12 +380,12 @@ const A = {
   editNote: d => { const x = stu(ui.s).ov._notes?.find(x => x.id === d.id); ui.ne = d.id; ui.nm = ''; if (x) ui.nk = x.k; ui.draft['tn-t'] = x?.t || ''; ui.draft['tn-x'] = x?.x || ''; if (x) scrollTo(0, 0); return 'keep'; },
   dropTNote: d => { const s = stu(ui.s); if (ui.ne === d.id) A.editNote({ id: '' }); s.ov._notes = s.ov._notes.filter(x => x.id !== d.id); return 'keep'; }, nk: d => { ui.nk = d.k; return 'keep'; },
   runHard: () => { const s = stu(ui.me), h = hard(s); if (h.length) startRun(s, h[0].uid, 'hard', h); },
-  quit: () => { ui.page = 'home'; }, flip: () => { ui.run.open = !ui.run.open; return 'keep'; },
+  quit: () => { ui.page = 'home'; }, flip: () => { ui.run.open = !ui.run.open; ui.run.fl = 1; return 'keep'; },
   card: (d, s) => { answer(s, d.ok === '1' ? ui.run.q[ui.run.i].w.en : 'ще не знаю', d.ok === '1'); A.next(d, s); },
   opt: (d, s) => { const it = ui.run.q[ui.run.i], o = it.opts[d.i]; answer(s, o, o === rightOf(it)); return 'keep'; },
   put: d => { ui.run.built.push(+d.i); return 'keep'; }, unput: d => { ui.run.built.splice(+d.i, 1); return 'keep'; },
   checkBuild: (d, s) => { const r = ui.run, it = r.q[r.i], a = r.built.map(i => it.toks[i]).join(' '); answer(s, a, norm(a) === norm(it.w.ex)); return 'keep'; },
-  next: (d, s) => { const r = ui.run; r.i++; r.st = 'ask'; r.open = false; r.built = []; ui.draft.ans = ''; if (r.i >= r.q.length) finish(s); },
+  next: (d, s) => { const r = ui.run; r.i++; r.st = 'ask'; r.open = false; r.fl = 0; r.built = []; ui.draft.ans = ''; if (r.i >= r.q.length) finish(s); },
   fold: d => { ui.open = isOpen(d.k) ? ui.open.filter(x => x !== d.k) : [...(ui.open || []), d.k]; return 'keep'; },
   to: d => { ui.to = d.s; return 'keep'; },
   pickW: d => { const p = ui.pk; p.ids = p.ids.includes(d.id) ? p.ids.filter(x => x !== d.id) : [...p.ids, d.id]; return 'keep'; },
