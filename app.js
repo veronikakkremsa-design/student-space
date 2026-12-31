@@ -17,7 +17,7 @@ const flat = () => !document.documentElement.classList.contains('tex');
 try { document.documentElement.classList.toggle('tex', localStorage.getItem('space-flat') === '0'); } catch {}
 const misty = () => document.documentElement.classList.contains('misty');
 const paint = on => { document.documentElement.classList.toggle('misty', on); $('meta[name=theme-color]')?.setAttribute('content', on ? '#f4f1ea' : '#f7f0e9'); };
-try { paint(localStorage.getItem('space-tone') === 'misty'); } catch {}
+try { paint(localStorage.getItem('space-tone') !== 'rosy'); } catch { paint(true); }
 const looks = () => `<section class="plain row sp wrap"><b>${ui.me ? 'my colours' : 'Кольори'}</b><div class="seg"><button ${act('tone', { v: 'rosy' })} aria-pressed="${!misty()}">${ui.me ? 'rosy' : 'рожеві'}</button><button ${act('tone', { v: 'misty' })} aria-pressed="${misty()}">${ui.me ? 'misty blue' : 'туманно-сині'}</button></div></section><section class="plain row sp wrap"><b>${ui.me ? 'my look' : 'Вигляд'}</b><div class="seg"><button ${act('flat', { v: 1 })} aria-pressed="${flat()}">${ui.me ? 'smooth' : 'без текстури'}</button><button ${act('flat', { v: 0 })} aria-pressed="${!flat()}">${ui.me ? 'fabric' : 'з текстурою'}</button></div></section>`;
 const save = () => { if (live) { if (ui.preview || !S) return; Sync.keep(S); Sync.push(() => S).then(ok => { if (!ok && !offNote) { offNote = 1; toast('Немає зв’язку. Збережу, щойно він з’явиться'); } if (ok) offNote = 0; }); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
