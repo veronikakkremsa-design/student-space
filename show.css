@@ -34,3 +34,11 @@
 .stage .k-sort{font-size:1em}.k-sort .line{padding:.45em 1em}.k-sort .labs{margin-bottom:.7em}.k-sort .slot{height:1.9em}.k-sort em.lab{padding:.2em .8em}.k-mark .col{gap:.6em}
 .one{padding:1.2em 1.5em;font-size:2.4em!important}.one .bobik{--s:6.4em}
 .stage main .line,.stage main .lab,.stage main .cardy,.stage main .wd{min-height:0}.stage main .line{line-height:1.3}
+.lab.used{opacity:.35}.lab.used.on{opacity:1}
+.stage main.rec{grid-template-columns:1fr 17em;gap:1.6em;align-items:center}.rec aside{display:grid;gap:.7em}.tapebox{height:11em;border-radius:1em;background:#4a2a3314}.rec .btn{font-size:15px}#tape{position:fixed;border:0;border-radius:16px;z-index:4}
+.ops{display:inline-flex;gap:.25em;align-items:baseline;margin:0 .25em}.ops i{font-style:normal;color:var(--soft)}.op{min-height:0;padding:.05em .45em;border-radius:.45em;font-weight:700;background:#ead9c6aa}.op.y{background:#cfe0c4}.op.n{background:#f4c7c5;text-decoration:line-through}
+.k-pick .mk{line-height:1.7}.tag{min-height:1.4em;text-align:center;line-height:1.2}
+.txt{padding:1.4em 2em;font-size:1.3em;line-height:1.5}.txt p{margin:0 0 .6em}.txt p:last-child{margin:0}
+.stp{display:grid;gap:.6em;text-align:left;font-size:.85em}.stp span{display:flex;align-items:center;gap:.7em}.k-read .fin .bobik{--s:7em}.k-read .fin .btn{font-size:17px}
+@media(max-width:760px){.stage main.rec{grid-template-columns:1fr}.talk{grid-template-columns:1fr!important}#tape{position:absolute}}
+.k-gaps .col:has(>:nth-child(7)){gap:.45em}.stage .k-gaps .col:has(>:nth-child(7)) .line{padding:.3em 1em}
