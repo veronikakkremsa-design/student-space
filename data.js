@@ -2,11 +2,12 @@
 
 // Вправи, з яких складається комбінація для юніта
 const KINDS = {
-  cards:  { name: 'картки', en: 'flashcards', et: 'remember the meaning.', task: 'Пригадай переклад', pose: 'smile' },
-  choose: { name: 'вибір', en: 'find the meaning', et: 'choose the meaning.', task: 'Обери переклад', pose: 'think' },
-  type:   { name: 'впиши слово', en: 'complete the sentence', et: 'complete the sentence.', task: 'Впиши слово, якого бракує', pose: 'ask' },
-  build:  { name: 'склади речення', en: 'build the sentence', et: 'build the sentence.', task: 'Склади речення', pose: 'puzzled' },
-  own:    { name: 'своє речення', en: 'your own sentence', et: 'write your own sentence.', task: 'Напиши своє речення', pose: 'wow' }
+  sort:   { name: 'що я вже знаю?', en: 'do you know it?', et: 'be honest: how well do you know it?', task: 'Знаю, не впевнений, не знаю' },
+  choose: { name: 'значення', en: 'match the meaning', et: 'choose the meaning.', task: 'Обери значення' },
+  cards:  { name: 'картки', en: 'say it from memory', et: 'which phrase is it?', task: 'Згадай фразу за поясненням' },
+  type:   { name: 'впиши слово', en: 'fill the gap', et: 'type the missing phrase.', task: 'Впиши слово, якого бракує' },
+  build:  { name: 'склади речення', en: 'build the sentence', et: 'build the sentence.', task: 'Склади речення' },
+  own:    { name: 'своє речення', en: 'about you', et: 'write a true sentence.', task: 'Напиши своє речення' }
 };
 
 // Заготовки: [слово, переклад, приклад, переклад прикладу]
@@ -45,6 +46,14 @@ const TEMPLATES = [
     ['take a shower', 'приймати душ', 'I take a shower in the evening.', 'Я приймаю душ увечері.'],
     ['weekend', 'вихідні', 'What do you do at the weekend?', 'Що ти робиш на вихідних?']
   ])
+];
+// Англійські пояснення й завдання трьох етапів для зразкового уроку
+const DEF = { kitchen: 'the room where you cook', bedroom: 'the room where you sleep', window: 'you open it to get fresh air', sofa: 'a big soft seat for two or three people', fridge: 'it keeps your food cold', bathroom: 'the room where you take a shower', garden: 'a place next to a house with grass and flowers', chair: 'a seat for one person' };
+TEMPLATES[0].words.forEach(w => { if (DEF[w.en]) w.def = DEF[w.en]; });
+TEMPLATES[0].tasks = [
+  { id: 'dm1', st: 1, name: 'де це?', task: 'Обери кімнату', en: 'where are they?', et: 'read and guess the room.', items: [{ id: 'dm1a', q: '“Mm, the soup smells great!”', opts: ['kitchen', 'bedroom', 'garden'], a: 'kitchen' }, { id: 'dm1b', q: '“Shh, she is asleep.”', opts: ['bedroom', 'kitchen', 'bathroom'], a: 'bedroom' }] },
+  { id: 'dm2', st: 2, name: 'переклади шматочок', task: 'Впиши англійською', en: 'swap the Ukrainian part', et: 'type the English phrase.', items: [{ id: 'dm2a', q: 'The milk is in the [холодильнику].', a: 'fridge' }, { id: 'dm2b', q: 'We have a small [сад].', a: 'garden|yard' }] },
+  { id: 'dm3', st: 3, name: 'розкажи про себе', task: 'Відповідь піде вчительці', en: 'your turn', et: 'answer about your life.', items: [{ id: 'dm3a', q: 'What can you see from your window?', a: 'window' }, { id: 'dm3b', q: 'Describe your kitchen in two sentences.', a: 'kitchen' }] }
 ];
 
 // Слово дня: [слово, що означає, приклад, коли казати]
@@ -124,7 +133,7 @@ function seed() {
     v: 1, templates: JSON.parse(JSON.stringify(TEMPLATES)), log, runs,
     students: [
       { id: 'marta', name: 'Марта', group: 'teen', level: 'A1', foku: null, units: ['home'], saved: [],
-        ov: { _notes: [{ id: 'nt1', k: 'word', t: 'to put off', x: 'to postpone something\n“Don’t put it off until tomorrow.”', ts: now - DAY }, { id: 'nt2', k: 'grammar', t: 'remember this', x: 'agree with someone\nagree on something', ts: now - DAY }, { id: 'nt3', k: 'said', t: '', x: 'Try “I’m looking forward to it” instead of “I’m waiting for it”.', ts: now - DAY }], home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: ['cards', 'choose', 'type', 'own'] } } },
+        ov: { _notes: [{ id: 'nt1', k: 'word', t: 'to put off', x: 'to postpone something\n“Don’t put it off until tomorrow.”', ts: now - DAY }, { id: 'nt2', k: 'grammar', t: 'remember this', x: 'agree with someone\nagree on something', ts: now - DAY }, { id: 'nt3', k: 'said', t: '', x: 'Try “I’m looking forward to it” instead of “I’m waiting for it”.', ts: now - DAY }], home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: null } } },
       { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: '3.0.0.1.0.1', units: ['day'], saved: [], ov: {} },
       { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: '0.1.0.0.0.0', units: ['food'], saved: [], ov: {} }
     ],
