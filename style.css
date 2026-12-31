@@ -43,14 +43,10 @@ nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--milk);bord
 .prev{position:fixed;z-index:6;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--dark);color:#fff;border-radius:22px;padding:8px 18px 8px 12px;font-size:14px;font-weight:520}.prev svg{width:18px;height:18px}
 
 /* student */
-.hero{background-color:color-mix(in srgb,var(--f) 52%,var(--card));padding:26px 24px 0;overflow:hidden;min-height:300px;display:grid;align-content:space-between}
 /* Бобік із трояндою: видно по пояс, решта ховається за краєм картки */
 .rose,.dressed{display:block;background:0 0/100% auto no-repeat;pointer-events:none;flex:none}
 .rose{aspect-ratio:620/800;width:min(66%,250px);justify-self:center}
 .dressed{aspect-ratio:880/1194;width:100%}.dressed.bust{width:104px;aspect-ratio:1;background-size:100% auto}
-.rosehero{min-height:0;gap:0;background-image:linear-gradient(color-mix(in srgb,var(--f) 40%,color-mix(in srgb,var(--card) 75%,transparent)),color-mix(in srgb,var(--f) 40%,color-mix(in srgb,var(--card) 75%,transparent))),url(img/weave.png)}
-.rosehero>div:first-child{padding-right:44px;position:relative;z-index:1}
-.rosehero .rose{justify-self:end;margin:-34px 4px 0 0}.rosehero .wave{justify-self:end;width:min(76%,290px);aspect-ratio:880/960;margin:-26px -14px 0 0}
 
 /* гардероб */
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:22px;background:var(--cocoa);font-weight:540}.pill svg{width:21px;height:21px}
@@ -70,8 +66,6 @@ nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--milk);bord
 .pager{display:flex;align-items:center;justify-content:space-between}.pager button{width:46px;height:44px;display:grid;place-items:center}.pager button:disabled{opacity:.25}.pager span{display:flex;gap:9px}.pager u{width:10px;height:10px;border-radius:9px;background:var(--mid)}.pager u.on{background:var(--dark)}
 .sets{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.sets button{position:relative;width:calc((100% - 18px)/3);display:grid;justify-items:center;gap:4px;border-radius:20px;background:var(--cocoa);padding:10px 4px 11px;font:520 clamp(13px,3.6vw,16px) Mont,sans-serif}.sets .dressed{width:84%;max-width:170px}
 @media(min-width:860px){.closet{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:40px;align-items:start}.closet .stack{align-content:start}.sets button{width:calc((100% - 27px)/4)}}
-.hero .bobik{--s:clamp(190px,52vw,236px);justify-self:end;margin:-14px -6px -4px 0}
-.hero .say{max-width:19ch;font-weight:520;margin-top:8px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}
 .week b{display:grid;place-items:center;height:42px;border-radius:13px;background:var(--card);margin-top:4px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .week .on b{background:var(--plum);color:#fff;box-shadow:none}.week .now{font-weight:560}
@@ -115,7 +109,10 @@ details[open] .chev{transform:rotate(90deg)}
 
 /* ---------- м'який вигляд ---------- */
 .app{padding-top:24px}h1 svg.i{width:.85em;height:.85em;vertical-align:-.08em}.cap0{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.bare{width:44px;height:44px;margin:-10px;display:grid;place-items:center;color:var(--plum)}.bare.on svg{fill:currentColor}.link{min-height:44px;color:var(--plum2);font-weight:520}
-.hello{display:flex;align-items:center;gap:14px}.hello h1{margin:2px 0 6px}
+/* привітання з Бобіком: видно по пояс, решта ховається за краєм картки */
+.hello{overflow:hidden;padding:0;height:clamp(200px,60vw,300px)}.hello .tx{position:absolute;z-index:1;left:22px;top:22px;width:49%}.hello h1{font-size:clamp(22px,6.5vw,36px);overflow-wrap:break-word}.hello .tx p{margin-top:10px;color:var(--soft);line-height:1.4;max-width:15ch;font-size:clamp(14px,3.9vw,17px)}
+.hello .bk{position:absolute;right:0;top:0;bottom:0;width:58%;overflow:hidden}.hello .bk i{position:absolute;top:10%;right:-3%;margin:0;width:96%;max-width:290px}.hello .bk .rose{aspect-ratio:620/800}.hello .bk .wave{aspect-ratio:880/1194}
+.ex0{position:absolute;z-index:2;top:12px;right:12px;width:44px;height:44px}
 .ava{width:104px;height:104px;border-radius:50%;background:var(--rose);overflow:hidden;flex:none;display:block}.ava .dressed{width:124%;margin:6% -12% 0}
 .wod .big{font-size:32px;margin:6px 0 8px}.wod .row.sp:last-child{margin-top:8px}.wod .ib{background:none;margin-left:-12px}.wod p+p{margin-top:4px}
 .pl{width:100%;display:flex;align-items:center;gap:15px;padding:16px 18px}.pl b,.step b{display:block;font-weight:520;font-size:17px}.pl .sm{color:var(--soft)}
