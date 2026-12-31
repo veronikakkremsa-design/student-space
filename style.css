@@ -139,3 +139,4 @@ details[open] .chev{transform:rotate(90deg)}
 .stu{padding:16px 20px 16px 14px}.nums b{font-weight:650;font-size:27px}.num,.sec,.pill,.tile,.tools button,.wtabs button,.sets button{background:var(--cocoa)}.num{font-weight:600}
 @media(min-width:700px){.tls:not(.three){grid-template-columns:repeat(2,1fr)}}
 .seg button{white-space:nowrap}.plain.row>.seg{flex:none}.plain.row>.seg button{padding:8px 16px}@media(max-width:430px){.seg button{font-size:14px;padding:8px 6px}}
+.seg button{flex:1 1 auto}
