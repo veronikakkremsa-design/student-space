@@ -70,7 +70,7 @@ const Sync = (() => {
     const [u, s, x] = (await Promise.all([sb.from('units').select('*').order('pos'), sb.from('students').select('*').order('created_at'), sb.from('subs').select('*').order('ts').limit(1000)])).map(ok);
     evs.reverse();
     // дані подій пише пристрій учня, тож власника беремо з бази, а числа й типи перевіряємо
-    const K = ['cards', 'choose', 'type', 'build', 'own', 'hard', 'mix', 'web', 'sort', 'game'], good = evs.filter(e => K.includes(e.data.kind) || /^q:[\w-]+$/.test(e.data.kind)).map(e => ({ kind: e.kind, data: { ...e.data, id: e.id, sid: e.student, ts: +e.data.ts || 0, ok: e.kind === 'run' ? +e.data.ok || 0 : !!e.data.ok, total: +e.data.total || 0 } }));
+    const K = ['cards', 'choose', 'type', 'build', 'own', 'hard', 'mix', 'web', 'sort', 'game', 'back', 'yg'], good = evs.filter(e => K.includes(e.data.kind) || /^q:[\w-]+$/.test(e.data.kind)).map(e => ({ kind: e.kind, data: { ...e.data, id: e.id, sid: e.student, ts: +e.data.ts || 0, ok: e.kind === 'run' ? +e.data.ok || 0 : !!e.data.ok, total: +e.data.total || 0 } }));
     const S = {
       v: 1, templates: u.map(({ id, title, uk, level, words, book, tasks, slides }) => ({ id, title, uk, level, words, book: book || '', tasks: tasks || [], slides: slides || [] })),
       students: s.map(r => ({ id: r.id, name: r.name, label: lb[r.id] || '', group: r.grp, level: r.level, foku: r.foku, units: r.units, ov: r.ov, saved: r.saved, code: r.code, seen: r.seen && +new Date(r.seen) })),

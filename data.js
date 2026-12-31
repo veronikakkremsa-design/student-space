@@ -7,7 +7,9 @@ const KINDS = {
   cards:  { name: 'картки', en: 'say it from memory', et: 'which phrase is it?', task: 'Згадай фразу за поясненням' },
   type:   { name: 'впиши слово', en: 'fill the gap', et: 'type the missing phrase.', task: 'Впиши слово, якого бракує' },
   build:  { name: 'склади речення', en: 'build the sentence', et: 'build the sentence.', task: 'Склади речення' },
-  own:    { name: 'своє речення', en: 'about you', et: 'write a true sentence.', task: 'Напиши своє речення' }
+  back:   { name: 'зворотний переклад', en: 'back to English', et: 'say it in English.', task: 'Переклади речення й порівняй зі зразком' },
+  own:    { name: 'своє речення', en: 'about you', et: 'write a true sentence.', task: 'Напиши своє речення' },
+  yg:     { name: 'YouGlish', en: 'hear it in real life', et: 'find real examples on YouGlish.', task: 'Знайди й випиши живі приклади (від B1)' }
 };
 
 // Заготовки: [слово, переклад, приклад, переклад прикладу]
