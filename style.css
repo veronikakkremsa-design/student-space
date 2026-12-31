@@ -107,3 +107,7 @@ details[open] .chev{transform:rotate(90deg)}
 .off{opacity:.5}.toast{position:fixed;z-index:9;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:16px;font-weight:700;width:max-content;max-width:88vw}
 .gate{display:grid;gap:14px}.gate .patch{width:100%;display:flex;align-items:center;gap:14px;padding:14px 22px}.gate .bobik{--s:104px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* гладкий вигляд без тканини */
+.flat body{background-image:none}.flat .patch,.flat .tab{background-image:none}.flat .rosehero{background-image:linear-gradient(color-mix(in srgb,var(--f) 40%,#fffaf6),color-mix(in srgb,var(--f) 40%,#fffaf6))}
+.num{width:40px;height:40px;border-radius:13px;background:#e9ddd3;display:grid;place-items:center;font-weight:700;flex:none}

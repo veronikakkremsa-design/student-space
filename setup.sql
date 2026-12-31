@@ -13,6 +13,9 @@ create table if not exists public.units (
   title text not null, uk text not null default '', level text not null default 'A1',
   words jsonb not null default '[]', pos int not null default 0
 );
+-- Книга, до якої належить урок, і завдання з вибором відповіді
+alter table public.units add column if not exists book text not null default '';
+alter table public.units add column if not exists tasks jsonb not null default '[]';
 
 -- Код учня: 10 знаків без схожих літер і цифр, з криптографічного генератора
 create or replace function public.make_code() returns text language sql volatile set search_path = '' as $$
