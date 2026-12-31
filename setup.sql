@@ -148,6 +148,13 @@ revoke all on public.teachers, public.units, public.students, public.devices, pu
 grant select, insert, update, delete on public.units, public.students to authenticated;
 grant select, insert on public.events, public.subs to authenticated;
 grant update (status, note, seen) on public.subs to authenticated;
+-- Підписи учнів для вчительки: окрема таблиця, бо свій рядок у students учень може прочитати
+create table if not exists public.labels (id uuid primary key references public.students(id) on delete cascade, label text not null default '' check (length(label) <= 80));
+alter table public.labels enable row level security;
+revoke all on public.labels from anon, authenticated;
+grant select, insert, update, delete on public.labels to authenticated;
+drop policy if exists "labels teacher" on public.labels;
+create policy "labels teacher" on public.labels for all to authenticated using (public.owns_student(id)) with check (public.owns_student(id));
 revoke execute on all functions in schema public from public, anon;
 grant execute on function public.is_teacher(), public.my_student(), public.owns_student(uuid), public.has_unit(uuid), public.claim_teacher(), public.claim_code(text),
   public.reset_code(uuid), public.set_me(text, jsonb), public.touch_me(), public.seen_sub(uuid), public.make_code() to authenticated;

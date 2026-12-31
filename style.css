@@ -163,5 +163,6 @@ details[open] .chev{transform:rotate(90deg)}
 .flip{width:100%;perspective:1100px;display:grid}.in3{display:grid;min-height:290px;transform-style:preserve-3d;border-radius:22px}.side{grid-area:1/1;--c:var(--rose);display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.rev{--c:var(--beige);transform:rotateY(180deg)}
 .open .in3{transform:rotateY(180deg);animation:turn .55s cubic-bezier(.45,.05,.3,1)}.shut .in3{animation:turn .55s cubic-bezier(.45,.05,.3,1) reverse}@keyframes turn{from{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(.96)}to{transform:rotateY(180deg)}}
 .webl{position:fixed;inset:0;z-index:30;background:var(--milk);display:grid;place-items:center}.webl iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}.wb{position:absolute;z-index:1;top:11px;right:14px;display:flex;gap:8px}.wb .ib{box-shadow:0 1px 6px #0003}
+.lbl{font-size:14px;color:var(--soft);font-weight:440}.ck .lbl{font-size:12.5px;color:inherit;opacity:.75}.nm{gap:16px}.nm h1{overflow-wrap:anywhere}.nm .bare{flex:none;color:var(--soft)}.nm .bare svg{width:20px;height:20px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a.btn{text-decoration:none}
