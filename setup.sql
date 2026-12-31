@@ -151,3 +151,13 @@ grant update (status, note, seen) on public.subs to authenticated;
 revoke execute on all functions in schema public from public, anon;
 grant execute on function public.is_teacher(), public.my_student(), public.owns_student(uuid), public.has_unit(uuid), public.claim_teacher(), public.claim_code(text),
   public.reset_code(uuid), public.set_me(text, jsonb), public.touch_me(), public.seen_sub(uuid), public.make_code() to authenticated;
+
+-- Готові уроки цілими сторінками: закрите сховище. Файл відкриває вчителька або учень, якому дали цей урок
+-- (підзапит до units сам обмежений правилами доступу вище).
+do $$ begin
+  if to_regclass('storage.objects') is not null then
+    insert into storage.buckets (id, name, public) values ('lessons', 'lessons', false) on conflict (id) do nothing;
+    drop policy if exists "lessons read" on storage.objects;
+    create policy "lessons read" on storage.objects for select to authenticated using (bucket_id = 'lessons' and exists (select 1 from public.units u where u.slides->0->>'file' = storage.objects.name));
+  end if;
+end $$;

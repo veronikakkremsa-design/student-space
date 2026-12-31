@@ -1,6 +1,7 @@
 // Зв'язок з базою. Застосунок працює з об'єктом S, а тут S порівнюється з тим, що вже є в базі,
 // і надсилається лише різниця. Без інтернету зміни чекають на пристрої.
 const Sync = (() => {
+  const cache = {};
   const C = window.SPACE || {}, on = !!(C.url && C.key && window.supabase);
   const sb = on ? window.supabase.createClient(C.url, C.key, { auth: { storageKey: 'space-auth', detectSessionInUrl: true } }) : null;
   let base = null, role = null, me = null, key = '', busy = null, again = false;
@@ -65,7 +66,7 @@ const Sync = (() => {
     const [u, s, x] = (await Promise.all([sb.from('units').select('*').order('pos'), sb.from('students').select('*').order('created_at'), sb.from('subs').select('*').order('ts').limit(1000)])).map(ok);
     evs.reverse();
     // дані подій пише пристрій учня, тож власника беремо з бази, а числа й типи перевіряємо
-    const K = ['cards', 'choose', 'type', 'build', 'own', 'hard', 'mix'], good = evs.filter(e => K.includes(e.data.kind) || /^q:[\w-]+$/.test(e.data.kind)).map(e => ({ kind: e.kind, data: { ...e.data, id: e.id, sid: e.student, ts: +e.data.ts || 0, ok: e.kind === 'run' ? +e.data.ok || 0 : !!e.data.ok, total: +e.data.total || 0 } }));
+    const K = ['cards', 'choose', 'type', 'build', 'own', 'hard', 'mix', 'web'], good = evs.filter(e => K.includes(e.data.kind) || /^q:[\w-]+$/.test(e.data.kind)).map(e => ({ kind: e.kind, data: { ...e.data, id: e.id, sid: e.student, ts: +e.data.ts || 0, ok: e.kind === 'run' ? +e.data.ok || 0 : !!e.data.ok, total: +e.data.total || 0 } }));
     const S = {
       v: 1, templates: u.map(({ id, title, uk, level, words, book, tasks, slides }) => ({ id, title, uk, level, words, book: book || '', tasks: tasks || [], slides: slides || [] })),
       students: s.map(r => ({ id: r.id, name: r.name, group: r.grp, level: r.level, foku: r.foku, units: r.units, ov: r.ov, saved: r.saved, code: r.code, seen: r.seen && +new Date(r.seen) })),
@@ -110,6 +111,7 @@ const Sync = (() => {
     on, open, push, refresh, code, leave, keep: S => base && keep(S), waiting: S => !!base && diff(S).length > 0,
     signIn: async (email, password) => ok(await sb.auth.signInWithPassword({ email, password })),
     signUp: async (email, password) => ok(await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })),
+    lesson: async f => { if (cache[f]) return cache[f]; return cache[f] = await ok(await sb.storage.from('lessons').download(f)).text(); },
     resetCode: async s => ok(await sb.rpc('reset_code', { s }))
   };
 })();
