@@ -2,11 +2,11 @@
 
 // Вправи, з яких складається комбінація для юніта
 const KINDS = {
-  cards:  { name: 'картки', task: 'Пригадай переклад', pose: 'smile' },
-  choose: { name: 'вибір', task: 'Обери переклад', pose: 'think' },
-  type:   { name: 'впиши слово', task: 'Впиши слово, якого бракує', pose: 'ask' },
-  build:  { name: 'склади речення', task: 'Склади речення', pose: 'puzzled' },
-  own:    { name: 'своє речення', task: 'Напиши своє речення', pose: 'wow' }
+  cards:  { name: 'картки', en: 'flashcards', et: 'remember the meaning.', task: 'Пригадай переклад', pose: 'smile' },
+  choose: { name: 'вибір', en: 'find the meaning', et: 'choose the meaning.', task: 'Обери переклад', pose: 'think' },
+  type:   { name: 'впиши слово', en: 'complete the sentence', et: 'complete the sentence.', task: 'Впиши слово, якого бракує', pose: 'ask' },
+  build:  { name: 'склади речення', en: 'build the sentence', et: 'build the sentence.', task: 'Склади речення', pose: 'puzzled' },
+  own:    { name: 'своє речення', en: 'your own sentence', et: 'write your own sentence.', task: 'Напиши своє речення', pose: 'wow' }
 };
 
 // Заготовки: [слово, переклад, приклад, переклад прикладу]
@@ -48,6 +48,13 @@ const TEMPLATES = [
 ];
 
 // Слово дня: [слово, що означає, приклад, коли казати]
+// Вимова і просте пояснення до слів дня
+const WOD = {
+  'no cap': ['/nəʊ kæp/', 'for real; I am not lying'], 'lowkey': ['/ˌləʊˈkiː/', 'kind of secretly; without making it obvious'], 'glow up': ['/ˈɡləʊ ʌp/', 'a big change for the better'], 'slay': ['/sleɪ/', 'to do something really, really well'], 'sus': ['/sʌs/', 'strange, hard to trust'],
+  'vibe': ['/vaɪb/', 'the feeling you get from a place or a person'], 'the ick': ['/ði ɪk/', 'a sudden feeling that you do not like someone any more'], 'main character': ['/ˌmeɪn ˈkærəktə/', 'someone who acts like the star of the film'], 'bestie': ['/ˈbesti/', 'your best friend'], 'rizz': ['/rɪz/', 'natural charm; people like you easily'],
+  'hangry': ['/ˈhæŋɡri/', 'angry because you are hungry'], 'red flag': ['/ˌred ˈflæɡ/', 'a sign that something is wrong'], 'binge-watch': ['/ˈbɪndʒ wɒtʃ/', 'to watch many episodes one after another'], 'ghost': ['/ɡəʊst/', 'to stop answering someone without any reason'], 'on point': ['/ɒn ˈpɔɪnt/', 'perfect, exactly right'],
+  'doomscrolling': ['/ˈduːmskrəʊlɪŋ/', 'reading bad news on your phone again and again'], 'FOMO': ['/ˈfəʊməʊ/', 'the fear of missing something fun'], 'self-care': ['/ˌself ˈkeə/', 'doing nice things for your body and mind']
+};
 const DAILY = {
   teen: [
     ['no cap', 'без брехні, серйозно', 'That pizza was the best, no cap.', 'Коли хочеш підкреслити, що кажеш правду.'],
@@ -117,7 +124,7 @@ function seed() {
     v: 1, templates: JSON.parse(JSON.stringify(TEMPLATES)), log, runs,
     students: [
       { id: 'marta', name: 'Марта', group: 'teen', level: 'A1', foku: null, units: ['home'], saved: [],
-        ov: { home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: ['cards', 'choose', 'type', 'own'] } } },
+        ov: { _notes: [{ id: 'nt1', k: 'word', t: 'to put off', x: 'to postpone something\n“Don’t put it off until tomorrow.”', ts: now - DAY }, { id: 'nt2', k: 'grammar', t: 'remember this', x: 'agree with someone\nagree on something', ts: now - DAY }, { id: 'nt3', k: 'said', t: '', x: 'Try “I’m looking forward to it” instead of “I’m waiting for it”.', ts: now - DAY }], home: { w: {}, add: [{ id: 'home-m1', en: 'cozy', uk: 'затишний', ex: 'My room is cozy.', exu: 'Моя кімната затишна.' }], kinds: ['cards', 'choose', 'type', 'own'] } } },
       { id: 'danylo', name: 'Данило', group: 'teen', level: 'A1+', foku: '3.0.0.1.0.1', units: ['day'], saved: [], ov: {} },
       { id: 'sofia', name: 'Софія', group: 'adult', level: 'A1', foku: '0.1.0.0.0.0', units: ['food'], saved: [], ov: {} }
     ],
