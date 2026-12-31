@@ -121,7 +121,7 @@ V.pick = s => {
 };
 
 const stepList = (s, uId, ks) => ks.map(k => { const d = doneToday(s, uId, k); return `<button class="step ${d ? 'done' : ''}" ${act('run', { u: uId, k })}>${bobik(kindOf(uId, k).pose)}<span class="gr"><b>${esc(kindOf(uId, k).name)}</b><span class="mut sm">${d ? 'зроблено сьогодні' : esc(kindOf(uId, k).task)}</span></span>${ic(d ? 'ok' : 'next')}</button>`; }).join('');
-const steps = (s, uId, u) => { const q = u.kinds.filter(isQ), w = u.kinds.filter(k => !isQ(k)); return (q.length ? `<h3>інтерактивний урок</h3>${stepList(s, uId, q)}` : '') + (w.length ? `${q.length ? '<h3>слова уроку</h3>' : ''}${stepList(s, uId, w)}` : ''); };
+const steps = (s, uId, u) => { const q = u.kinds.filter(isQ), w = u.kinds.filter(k => !isQ(k)); return (q.length ? `<h3>вправи до уроку</h3>${stepList(s, uId, q)}` : '') + (w.length ? `${q.length ? '<h3>слова уроку</h3>' : ''}${stepList(s, uId, w)}` : ''); };
 const doneN = (s, u) => u.kinds.filter(k => k === 'own' ? S.subs.some(x => x.sid === s.id && x.uid === u.id) : everDone(s, u.id, k)).length;
 V.home = s => {
   const h = HELLO[dayNo(Date.now()) % HELLO.length], w = daily(s), n = streak(s), today = dayNo(Date.now()), dow = (new Date().getDay() + 6) % 7;
@@ -233,7 +233,7 @@ V.tStu = () => {
     <section class="stack"><h2>вправи</h2>${runsOf(s).map((r, i) => { const bad = S.log.filter(l => l.run === r.id && !l.ok); return `<details ${i === 0 ? 'open' : ''}><summary><svg class="i chev" viewBox="0 0 24 24"><path d="${P.next}"/></svg><span class="gr"><b>${esc(kindOf(r.uid, r.kind).name)}</b><br><span class="mut sm">${esc(tpl(r.uid)?.title)}, ${ago(r.ts)}</span></span><span class="chip ${r.ok === r.total ? 'ok' : 'hot'}">${r.kind === 'own' ? 'речення' : r.ok + ' з ' + r.total}</span></summary><div>${bad.map(l => `<div class="err"><span class="mut sm">${esc(l.q)}</span><span><s>${esc(l.ans || 'порожньо')}</s></span><span class="r">${esc(l.right)}</span></div>`).join('') || `<p>${r.kind === 'own' ? 'Речення нижче.' : 'Усе правильно з першого разу.'}</p>`}</div></details>`; }).join('') || '<p class="mut">Вправ ще не було.</p>'}</section>
     <section class="stack"><h2>речення</h2>${S.subs.filter(x => x.sid === s.id).reverse().map(x => x.status === 'new' ? subCard(x) : `<div class="plain"><div class="row sp"><b>${esc(x.text)}</b><span class="chip ${x.status === 'ok' ? 'ok' : 'hot'}">${x.status === 'ok' ? 'зараховано' : 'доопрацювати'}</span></div><p class="mut">${esc(x.note)}</p></div>`).join('') || '<p class="mut">Речень ще не було.</p>'}</section>`;
   const free = S.templates.filter(x => !s.units.includes(x.id)), cur = s.units.at(-1);
-  const card = t => { const u = unitFor(s, t.id), n = u.words.filter(w => w.mine).length, h = has(s, t.id); return `<div class="patch stack" style="--c:${t.id === cur ? 'var(--rose)' : 'var(--beige)'}"><div><h2>${esc(u.title)}</h2><p>${[h.les && 'інтерактивний урок', h.words && plural(u.words.length, 'слово', 'слова', 'слів')].filter(Boolean).join(' + ')}</p><p class="sm">зроблено ${doneN(s, u)} з ${u.kinds.length} вправ</p></div>${n ? `<span class="chip mine" style="justify-self:start">${plural(n, 'зміна', 'зміни', 'змін')} лише в цього учня</span>` : ''}<div class="row wrap"><button class="btn s" ${act('go', { page: 'les', u: t.id, to: s.id, s: s.id, via: 'stu' })}>Що дати</button><button class="btn lt s" ${act('go', { page: 'edit', u: t.id, s: s.id })}>Редагувати</button>${t.id === cur ? '<span class="chip">урок на головній</span>' : `<button class="btn lt s" ${act('current', { u: t.id })}>На головну</button>`}<button class="btn lt s" ${act('unassign', { u: t.id })}>Прибрати</button></div></div>`; };
+  const card = t => { const u = unitFor(s, t.id), n = u.words.filter(w => w.mine).length, h = has(s, t.id); return `<div class="patch stack" style="--c:${t.id === cur ? 'var(--rose)' : 'var(--beige)'}"><div><h2>${esc(u.title)}</h2><p>${[h.les && 'вправи', h.words && plural(u.words.length, 'слово', 'слова', 'слів')].filter(Boolean).join(' + ')}</p><p class="sm">зроблено ${doneN(s, u)} з ${u.kinds.length} вправ</p></div>${n ? `<span class="chip mine" style="justify-self:start">${plural(n, 'зміна', 'зміни', 'змін')} лише в цього учня</span>` : ''}<div class="row wrap"><button class="btn s" ${act('go', { page: 'les', u: t.id, to: s.id, s: s.id, via: 'stu' })}>Що дати</button><button class="btn lt s" ${act('go', { page: 'edit', u: t.id, s: s.id })}>Редагувати</button>${t.id === cur ? '<span class="chip">урок на головній</span>' : `<button class="btn lt s" ${act('current', { u: t.id })}>На головну</button>`}<button class="btn lt s" ${act('unassign', { u: t.id })}>Прибрати</button></div></div>`; };
   return top + `<section class="stack">${byBook(s.units).map(([b, l]) => `${b ? `<h3>${esc(b)}</h3>` : ''}<div class="cols two">${l.map(card).join('')}</div>`).join('') || '<p class="mut">Ще нічого не додано.</p>'}</section>
     ${free.length ? `<section class="stack"><h2>додати із заготовок</h2>${byBook(free.map(x => x.id)).map(([b, l]) => `${b ? `<div class="row sp"><h3>${esc(b)}</h3><button class="btn lt s" ${act('assignAll', { b })}>Додати всі</button></div>` : ''}<div class="cols two">${l.map(x => `<div class="plain row"><div class="gr"><b>${esc(x.title)}</b><p class="mut sm">${esc(x.level)}, ${plural(x.words.length, 'слово', 'слова', 'слів')}</p></div><button class="btn s" ${act('go', { page: 'les', u: x.id, to: s.id, s: s.id, via: 'stu' })}>Вибрати</button></div>`).join('')}</div>`).join('')}</section>` : ''}`;
 };
@@ -262,10 +262,11 @@ V.les = () => {
   const t = tpl(ui.u), s = stu(ui.to) || (S.students.length === 1 ? S.students[0] : null), h = s ? has(s, t.id) : {}, ids = picked(s, t), q = t.tasks || [], nm = s && esc(s.name);
   if (s) ui.to = s.id;
   return head(`<h1>${esc(t.title)}</h1>`, ui.via === 'stu' && s ? { page: 'tStu', s: s.id, tab: 'mat' } : { page: 'tMat' }) + `<p class="mut">${[t.book, t.uk, t.level].filter(Boolean).map(esc).join(' · ')}</p>
-  <section class="stack"><h3>Кому даємо?</h3>${S.students.length ? `<div class="ck">${S.students.map(x => `<button ${act('to', { s: x.id })} aria-pressed="${x === s}">${esc(x.name)}</button>`).join('')}</div>` : '<p class="mut">Спершу додай учня у вкладці «учні».</p>'}</section>
-  <section class="patch stack" style="--c:var(--rose)"><div class="row sp wrap"><h2>інтерактивний урок</h2>${h.les ? `<span class="chip ok">має ${nm}</span>` : ''}</div>
+  <section class="patch row wrap lesgo" style="--c:var(--mauve)">${bobik('hi')}<div class="gr"><h2>інтерактивний урок</h2><p>${t.slides?.length ? `${plural(t.slides.length, 'слайд', 'слайди', 'слайдів')} на весь екран: поширюєш екран і проводиш урок` : 'Ще не готовий. Напиши Claude в чаті, щоб зробити його з фрейму.'}</p></div>${t.slides?.length ? `<button class="btn" ${act('show', { u: t.id })}>Почати урок</button>` : ''}</section>
+  <section class="stack"><h3>Кому даємо домашку?</h3>${S.students.length ? `<div class="ck">${S.students.map(x => `<button ${act('to', { s: x.id })} aria-pressed="${x === s}">${esc(x.name)}</button>`).join('')}</div>` : '<p class="mut">Спершу додай учня у вкладці «учні».</p>'}</section>
+  <section class="patch stack" style="--c:var(--rose)"><div class="row sp wrap"><h2>вправи</h2>${h.les ? `<span class="chip ok">має ${nm}</span>` : ''}</div>
     ${q.map(x => `<details><summary><svg class="i chev" viewBox="0 0 24 24"><path d="${P.next}"/></svg><span class="gr"><b>${esc(x.name)}</b><br><span class="mut sm">${esc(x.task)}</span></span><span class="chip">${x.items.length}</span></summary><div>${x.items.map(y => `<div class="err"><span>${esc(y.q)}</span><span class="r">${esc(y.a)}</span></div>`).join('')}</div></details>`).join('') || '<p>Завдань ще немає. Напиши Claude в чаті, що додати.</p>'}
-    ${q.length && s ? h.les ? `<button class="btn lt s" ${act('take', { p: 'les' })}>Забрати урок</button>` : `<button class="btn full" ${act('give', { p: 'les' })}>Дати урок: ${nm}</button>` : ''}</section>
+    ${q.length && s ? h.les ? `<button class="btn lt s" ${act('take', { p: 'les' })}>Забрати вправи</button>` : `<button class="btn full" ${act('give', { p: 'les' })}>Дати вправи: ${nm}</button>` : ''}</section>
   <section class="patch stack" style="--c:var(--beige)"><div class="row sp wrap"><h2>слова уроку</h2>${h.words ? `<span class="chip ok">має ${nm}</span>` : ''}</div>
     <div class="row sp wrap"><p>Вибрано ${ids.length} з ${t.words.length}</p><div class="row"><button class="btn lt s" ${act('pickAll')}>${ids.length === t.words.length ? 'Зняти всі' : 'Вибрати всі'}</button><button class="btn lt s" ${act('go', { page: 'edit', u: t.id, s: '' })}>Редагувати</button></div></div>
     <div class="wl">${t.words.map(w => `<button ${act('pickW', { id: w.id })} aria-pressed="${ids.includes(w.id)}"><i>${ids.includes(w.id) ? ic('ok') : ''}</i><span><b>${esc(w.en)}</b> <span class="mut">${esc(w.uk)}</span></span></button>`).join('') || '<p>Слів ще немає.</p>'}</div>
@@ -279,10 +280,11 @@ const NAV = {
   s: [['home', 'сьогодні', 'home', 'var(--rose)'], ['words', 'слова', 'book', 'var(--beige)'], ['progress', 'прогрес', 'chart', 'var(--mauve)'], ['pick', 'Бобік', 'heart', 'var(--cocoa)']],
   t: [['tHome', 'домашка', 'home', 'var(--rose)'], ['tStus', 'учні', 'people', 'var(--beige)'], ['tMat', 'заготовки', 'book', 'var(--mauve)'], ['gate', 'вийти', 'out', 'var(--cocoa)']]
 };
-const isT = p => /^t[A-Z]|^edit|^les/.test(p);
+const isT = p => /^t[A-Z]|^edit|^les|^show/.test(p);
 function render(top) {
-  const s = ui.me && stu(ui.me), t = isT(ui.page), bare = ['gate', 'run', 'result', 'wait', 'code', 'sign'].includes(ui.page) || (ui.page === 'pick' && !s.foku);
-  const r = $('#root'); r.className = 'app' + (t || ui.page === 'pick' ? ' wide' : '') + (bare ? ' nonav' : ''); r.innerHTML = V[ui.page](s);
+  const s = ui.me && stu(ui.me), t = isT(ui.page), bare = ['show', 'gate', 'run', 'result', 'wait', 'code', 'sign'].includes(ui.page) || (ui.page === 'pick' && !s.foku);
+  const r = $('#root'); r.className = ui.page === 'show' ? 'showing' : 'app' + (t || ui.page === 'pick' ? ' wide' : '') + (bare ? ' nonav' : ''); r.innerHTML = V[ui.page](s);
+  penSync();
   $('#nav').innerHTML = bare ? '' : `<nav aria-label="Розділи">${NAV[t ? 't' : 's'].map(n => `<button class="tab" style="--c:${n[3]}" ${act('go', { page: n[0] })} ${ui.page === n[0] ? 'aria-current="page"' : ''}>${ic(n[2], 1)}<span>${n[1]}</span></button>`).join('')}</nav>${!t ? `<button class="ib" style="position:absolute;top:18px;right:max(18px,calc(50% - 282px));z-index:4;${ui.page === 'home' ? 'margin:16px' : 'display:none'}" ${act('go', { page: 'gate' })} aria-label="${ui.preview ? 'Назад у кабінет' : 'Вийти'}">${ic('out')}</button>` : ''}`;
   if (top) scrollTo(0, 0);
 }
@@ -307,7 +309,7 @@ const A = {
   shuffle: () => { const h = hearts(stu(ui.me)); ui.look = SLOTS.map(k => { const ok = WEAR[k].flatMap((w, i) => w[3] <= h ? [i + 1] : []); return Math.random() < (k === 'hat' ? .9 : .5) && ok.length ? ok[Math.random() * ok.length | 0] : 0; }).join('.'); ui.tried = ''; return 'keep'; },
   dress: () => { const s = stu(ui.me); s.foku = look(ui.look ?? s.foku); ui.look = undefined; ui.page = 'home'; toast('Образ збережено'); },
   reset: () => { S = seed(); ui = { page: 'gate', draft: {} }; toast('Приклад скинуто'); },
-  say: d => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.t); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.speak(u); } catch {} return 'no'; },
+  say: d => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.t); u.lang = d.l || 'en-GB'; u.rate = .85; speechSynthesis.speak(u); } catch {} return 'no'; },
   saveWord: () => { const s = stu(ui.me), w = daily(s); s.saved.push({ id: 'd-' + w[0], en: w[0], uk: w[1], ex: w[2], daily: 1 }); toast('Слово у словнику'); return 'keep'; },
   seen: d => { S.subs.find(x => x.id === d.id).seen = 1; return 'keep'; },
   filter: d => { ui.filter = d.f; return 'keep'; },
@@ -326,7 +328,7 @@ const A = {
   give: d => { const s = stu(ui.to), t = tpl(ui.u), h = has(s, t.id), now = h.on ? unitFor(s, t.id).kinds : [], o = ovOf(s, t.id), mine = k => isQ(k) === (d.p === 'les');
     if (d.p === 'words') t.words.forEach(w => { if (!ui.pk.ids.includes(w.id)) o.w[w.id] = 0; else if (o.w[w.id] === 0) delete o.w[w.id]; });
     if (!h[d.p]) o.kinds = kindsOf(t).filter(k => mine(k) || now.includes(k));
-    if (!h.on) s.units.push(t.id); toast(d.p === 'les' ? `Урок уже в учня: ${s.name}` : `Слова вже в учня: ${s.name}`); return 'keep'; },
+    if (!h.on) s.units.push(t.id); toast(d.p === 'les' ? `Вправи вже в учня: ${s.name}` : `Слова вже в учня: ${s.name}`); return 'keep'; },
   take: d => { const s = stu(ui.to), t = tpl(ui.u), left = unitFor(s, t.id).kinds.filter(k => isQ(k) !== (d.p === 'les')); ovOf(s, t.id).kinds = left.length ? left : null; if (!left.length) s.units = s.units.filter(x => x !== t.id); toast('Прибрано. Результати збережено'); return 'keep'; },
   assignAll: d => { const s = stu(ui.s), l = S.templates.filter(t => t.book === d.b && !s.units.includes(t.id)).map(t => t.id); l.forEach(u => { if (s.ov[u]) s.ov[u].kinds = null; }); s.units.push(...l.slice(1), l[0]); toast('Уроки додано. На головній перший, інші нижче'); return 'keep'; },
   current: d => { const s = stu(ui.s); s.units = [...s.units.filter(u => u !== d.u), d.u]; toast('Тепер цей урок на головній'); return 'keep'; },
@@ -354,6 +356,7 @@ const F = {
   stu: () => { const s = { id: uid(), name: val('n-name'), group: val('n-group'), level: val('n-level') || 'A1', foku: null, units: [], saved: [], ov: {} }; if (!s.name) return 'no'; S.students.push(s); A.go({ page: 'tStu', s: s.id, tab: 'mat' }); ui.from = 'tStus'; toast('Учня додано. Обери матеріал'); }
 };
 const done = r => { save(); if (r !== 'no') { render(r !== 'keep'); if (ui.page === 'run') ($('#nextBtn') || (ui.run.st === 'ask' && $('input#ans')))?.focus?.({ preventScroll: true }); } };
+const penSync = window.lessonShow({ V, A, P, act, esc, bobik, ic, tpl, render, canSpeak, ui: () => ui });
 addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) done(A[b.dataset.a](b.dataset, ui.me && stu(ui.me))); });
 addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (F[f.dataset.f]) done(F[f.dataset.f](f, ui.me && stu(ui.me), e.submitter)); });
 addEventListener('input', e => { if (!e.target.id) return; ui.draft[e.target.id] = e.target.value; if (e.target.id === 'find') { const s = stu(ui.me); $('#list').innerHTML = wordList(s, wordsOf(s).concat(s.saved), norm(e.target.value), ui.filter || 'all'); } });
@@ -371,7 +374,7 @@ async function boot() {
 let fresh = 0;
 async function refresh() {
   if (!S || ui.preview || Date.now() - fresh < 15000) return; fresh = Date.now();
-  try { const n = await Sync.refresh(() => S); if (!n || ui.preview) return; const calm = !Object.values(ui.draft).some(Boolean) && !ui.word && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !['run', 'pick', 'result'].includes(ui.page);
+  try { const n = await Sync.refresh(() => S); if (!n || ui.preview) return; const calm = !Object.values(ui.draft).some(Boolean) && !ui.word && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !['run', 'pick', 'result', 'show'].includes(ui.page);
     S = n; if (ui.s && !stu(ui.s) && ui.page === 'tStu') ui.page = 'tHome'; if (calm) render(); } catch (e) { if (e.gone) { await Sync.leave(); S = null; ui = { page: 'code', draft: {}, why: 'Код більше не діє. Попроси в учительки новий.' }; render(1); } }
 }
 if (live) { addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); addEventListener('online', refresh); setInterval(() => { if (!document.hidden) refresh(); }, 60000); }
