@@ -15,7 +15,10 @@ const live = Sync.on;
 // Вигляд цього пристрою: з текстурою тканини чи гладкий
 const flat = () => !document.documentElement.classList.contains('tex');
 try { document.documentElement.classList.toggle('tex', localStorage.getItem('space-flat') === '0'); } catch {}
-const looks = () => `<section class="plain row sp wrap"><b>${ui.me ? 'my look' : 'Вигляд'}</b><div class="seg"><button ${act('flat', { v: 1 })} aria-pressed="${flat()}">${ui.me ? 'smooth' : 'без текстури'}</button><button ${act('flat', { v: 0 })} aria-pressed="${!flat()}">${ui.me ? 'fabric' : 'з текстурою'}</button></div></section>`;
+const misty = () => document.documentElement.classList.contains('misty');
+const paint = on => { document.documentElement.classList.toggle('misty', on); $('meta[name=theme-color]')?.setAttribute('content', on ? '#f4f1ea' : '#f7f0e9'); };
+try { paint(localStorage.getItem('space-tone') === 'misty'); } catch {}
+const looks = () => `<section class="plain row sp wrap"><b>${ui.me ? 'my colours' : 'Кольори'}</b><div class="seg"><button ${act('tone', { v: 'rosy' })} aria-pressed="${!misty()}">${ui.me ? 'rosy' : 'рожеві'}</button><button ${act('tone', { v: 'misty' })} aria-pressed="${misty()}">${ui.me ? 'misty blue' : 'туманно-сині'}</button></div></section><section class="plain row sp wrap"><b>${ui.me ? 'my look' : 'Вигляд'}</b><div class="seg"><button ${act('flat', { v: 1 })} aria-pressed="${flat()}">${ui.me ? 'smooth' : 'без текстури'}</button><button ${act('flat', { v: 0 })} aria-pressed="${!flat()}">${ui.me ? 'fabric' : 'з текстурою'}</button></div></section>`;
 const save = () => { if (live) { if (ui.preview || !S) return; Sync.keep(S); Sync.push(() => S).then(ok => { if (!ok && !offNote) { offNote = 1; toast('Немає зв’язку. Збережу, щойно він з’явиться'); } if (ok) offNote = 0; }); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 /* ---------- дані ---------- */
@@ -322,6 +325,7 @@ function render(top) {
   if (top) scrollTo(0, 0);
 }
 const A = {
+  tone: d => { paint(d.v === 'misty'); try { localStorage.setItem('space-tone', d.v); } catch {} return 'keep'; },
   flat: d => { document.documentElement.classList.toggle('tex', d.v === '0'); try { localStorage.setItem('space-flat', d.v); } catch {} return 'keep'; },
   login: d => { if (live) { back = { S: JSON.stringify(S), s: d.s }; ui.preview = 1; toast('Перегляд: відповіді не збережуться'); } ui.me = d.s; ui.look = undefined; ui.tried = ''; ui.page = stu(d.s).foku ? 'home' : 'pick'; },
   retry: () => { ui.why = ''; boot(); },
